@@ -4,3 +4,7 @@ What was chosen by the agent and waits for review. The work itself is
 in `docs/TODO.md`.
 
 - [ ] 2026-12-14 — A repository of its own named `aildb-site`, the site in `site/`, the first commit on `main` ([page](../architecture/own-repository.md))
+- [ ] 2026-12-14 — The site taken as it was written in aildb-desktop, its pages not read again against their sources ([page](../architecture/own-repository.md))
+- [ ] 2026-12-14 — The site published by rsync from a machine of GitHub as the user `aildb-site`, whose key writes the root of the site alone ([page](../architecture/publication.md))
+- [ ] 2026-12-14 — A certificate of its own for `aildb.org` and `www.aildb.org`, `www` redirected, the file of nginx with a year of cache for `/assets/` ([page](../architecture/publication.md))
+- [ ] 2026-12-14 — The workflow `deploy` not run before its first merge ([page](../architecture/publication.md))

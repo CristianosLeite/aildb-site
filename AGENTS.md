@@ -4,13 +4,39 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## What this is
 
-aildb-site is the website of aildb (https://github.com/CristianosLeite/aildb), a local, file-based vector database in one portable file, and of its desktop client, aildb-desktop (https://github.com/CristianosLeite/aildb-desktop): the page that presents them, the downloads of the installers and the documentation for a person who uses them, in English, Portuguese and Spanish. It is a static site, served at https://aildb.org.
+aildb-site is the website of aildb (https://github.com/nighttware/aildb), a local, file-based vector database in one portable file, and of its desktop client, aildb-desktop (https://github.com/nighttware/aildb-desktop): the page that presents them, the downloads of the installers and the documentation for a person who uses them, in English, Portuguese and Spanish. It is a static site, served at https://aildb.org.
 
 Nothing of the engine or of the window is written here. What a page says of a command, a file or a figure is what the documents of those two repositories say, and a change there that a page describes is a change here.
 
 ## State
 
-The repository was begun on 2026-12-14 with its rules alone, the first commit of `main`. The site is not in it yet and nothing is served at https://aildb.org: `docs/TODO.md` has what is left and `docs/BACKLOG.md` what is done. What was chosen by the agent waits for review: `.agents/knowledge/status/open-items.md` lists it.
+The repository was begun on 2026-12-14 with its rules alone, the first commit of `main`. It is https://github.com/nighttware/aildb-site, of the organization nighttware, to which it was transferred that day with aildb and aildb-desktop; it was created as `CristianosLeite/aildb-site`, an address that GitHub still redirects. The site was written in a work tree of aildb-desktop, as its directory `site/`, where it was committed nowhere, and was moved here on 2026-12-14; it was served from a directory of an address there, `/aildb-desktop/`, and is served from the root of its own here. It is served at https://aildb.org since 2026-12-14, by nginx on a server that has other sites, with a certificate of Let's Encrypt for `aildb.org` and `www.aildb.org`; the workflow `deploy` publishes `main` there, and to merge is the owner's. `docs/TODO.md` has what is left and `docs/BACKLOG.md` what is done. What was chosen by the agent waits for review: `.agents/knowledge/status/open-items.md` lists it.
+
+The document the code follows, changed in the commit that changes what it describes:
+
+- `docs/deploy.md`: the publication: the workflow `deploy` and what it compares, the two secrets, what is of the site on the server (its user, its root, its file of nginx, its certificate), what was checked.
+
+How it is built and tested:
+
+- `make` is `npm ci` and `npm run docs:build` in `site/`, which writes the site into `site/.vitepress/dist`. It needs Node, and the network for the packages; it was run with Node 24.
+- `make test` is `npm ci`, `npm test` and `npm run docs:build`: the tests of `site/scripts/`, which `node --test` runs, and a build of every page, which fails for a link to a page that is not there.
+- `make dev` serves the site on the machine as it is edited.
+- `.github/workflows/test.yml` runs `make test` for a pull request to `main`. `.github/workflows/deploy.yml` runs it for a push to `main` and then writes `site/.vitepress/dist` into the root of the site on the server by rsync, with the secrets `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS`.
+
+Where things are:
+
+- `site/` is the site, of VitePress: `index.md`, `pt/index.md` and `es/index.md` are the first page in each language, and `docs/`, `pt/docs/` and `es/docs/` the documentation, the same files in each.
+- `site/.vitepress/config.mts` is the configuration: the address the site is served from, the languages, the menus and the script that takes a first visit to the language of its browser.
+- `site/.vitepress/theme/` draws what VitePress has not: `components/` (the first page, the downloads, the pictures of the window), `i18n/ui.ts` (the texts of those in each language) and `composables/` (the releases of aildb-desktop, asked of GitHub by the browser, with the list that is shown when it does not answer).
+- `site/public/` is what is served as it is: the icon and the pictures of the window and of the installer.
+- `site/scripts/verify-site.mjs` is the tests.
+
+## Site
+
+- The packages are those of `site/package-lock.json`, which is committed, and are installed by `npm ci`.
+- A page of the documentation is in the three languages, under the same name: a page is added, renamed or taken away in all of them in one commit.
+- A link to a page of the site is written from its root (`/docs/...`), and a component gives one to `withBase`.
+- Every test is in `site/scripts/`. No test asks the network: what the site asks of GitHub is given to the test as a value.
 
 ## Rules
 
@@ -24,6 +50,7 @@ The rules for commits, pull requests and written text are those of the repositor
 - A figure in a page or a document is one that a command of this repository, of aildb or of aildb-desktop printed, copied from the document of that repository that has it; say where it is from. Do not edit a figure by hand or carry one over from a run that was not made.
 - A requirement is met when a test shows it.
 - A document is changed in the commit that changes what it describes.
+- Nothing is changed on the server but what is of this site: its root, its file of nginx, its certificate and its user. A change there is made after a copy of what it touches, tested with `nginx -t`, applied by a reload, and written in `docs/deploy.md`.
 - No secret is committed: no key, no password and no token, in a file, a workflow or a document. A workflow takes one from the secrets of the repository, by its name.
 
 ## Knowledge base

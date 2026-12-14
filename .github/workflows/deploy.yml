@@ -1,0 +1,49 @@
+# The site of main, published at https://aildb.org: make test, which
+# builds it, then the built site written into the root of the site on
+# the server by rsync, which takes away what is no longer built. The
+# server takes the key of the secret DEPLOY_SSH_KEY for writing into
+# that directory and for nothing else, and the server is the one
+# whose key the secret DEPLOY_KNOWN_HOSTS has. docs/deploy.md
+# describes the server.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# one publication at a time, and none is left half written
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: make test
+      - name: Write the site into its root on the server
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          rsync -az --delete \
+            -e "ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            site/.vitepress/dist/ aildb-site@aildb.org:./
+      # hashmap.json names every page with the hash of its bytes
+      - name: Compare what is served with what was built
+        run: curl -fsS https://aildb.org/hashmap.json | cmp - site/.vitepress/dist/hashmap.json

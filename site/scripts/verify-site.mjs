@@ -1,0 +1,173 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import {
+  detectPlatformFromEnv,
+  parseRelease,
+  formatBytes,
+  FALLBACK_RELEASES,
+  PLATFORM_ORDER,
+} from '../.vitepress/theme/composables/releases-core.mjs'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const siteRoot = path.resolve(__dirname, '..')
+
+function walkMarkdown(dir, base = dir) {
+  const out = []
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      out.push(...walkMarkdown(full, base))
+    } else if (entry.name.endsWith('.md')) {
+      out.push(path.relative(base, full).replace(/\\/g, '/'))
+    }
+  }
+  return out.sort()
+}
+
+test('detectPlatformFromEnv identifies Linux x86_64 and ARM64', () => {
+  const x64 = detectPlatformFromEnv({
+    userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36',
+    platform: 'Linux x86_64',
+    uaPlatform: 'Linux',
+    uaArch: 'x86',
+  })
+  assert.equal(x64.platformId, 'linux-x86_64')
+  assert.equal(x64.archConfirmed, true)
+  assert.equal(x64.siblingId, 'linux-aarch64')
+
+  const arm = detectPlatformFromEnv({
+    userAgent: 'Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36',
+    platform: 'Linux aarch64',
+    uaPlatform: 'Linux',
+    uaArch: 'arm',
+  })
+  assert.equal(arm.platformId, 'linux-aarch64')
+  assert.equal(arm.archConfirmed, true)
+  assert.equal(arm.siblingId, 'linux-x86_64')
+})
+
+test('detectPlatformFromEnv identifies Windows x86_64', () => {
+  const win = detectPlatformFromEnv({
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+    platform: 'Win32',
+    uaPlatform: 'Windows',
+    uaArch: 'x86',
+  })
+  assert.equal(win.platformId, 'windows-x86_64')
+  assert.equal(win.archConfirmed, true)
+  assert.equal(win.siblingId, null)
+})
+
+test('detectPlatformFromEnv identifies macOS Apple Silicon, Intel, and masked Safari/Firefox', () => {
+  const mSeries = detectPlatformFromEnv({
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+    platform: 'MacIntel',
+    uaPlatform: 'macOS',
+    uaArch: 'arm',
+  })
+  assert.equal(mSeries.platformId, 'macos-aarch64')
+  assert.equal(mSeries.archConfirmed, true)
+  assert.equal(mSeries.siblingId, 'macos-x86_64')
+
+  const mWebgl = detectPlatformFromEnv({
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+    platform: 'MacIntel',
+    webglRenderer: 'Apple M2 Pro',
+  })
+  assert.equal(mWebgl.platformId, 'macos-aarch64')
+  assert.equal(mWebgl.archConfirmed, true)
+
+  const intel = detectPlatformFromEnv({
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+    platform: 'MacIntel',
+    uaPlatform: 'macOS',
+    uaArch: 'x86',
+  })
+  assert.equal(intel.platformId, 'macos-x86_64')
+  assert.equal(intel.archConfirmed, true)
+  assert.equal(intel.siblingId, 'macos-aarch64')
+
+  const masked = detectPlatformFromEnv({
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+    platform: 'MacIntel',
+  })
+  assert.equal(masked.platformId, 'macos-aarch64')
+  assert.equal(masked.archConfirmed, false)
+  assert.equal(masked.siblingId, 'macos-x86_64')
+})
+
+test('detectPlatformFromEnv ignores mobile user agents', () => {
+  const mobile = detectPlatformFromEnv({
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8)',
+    platform: 'Linux armv8l',
+  })
+  assert.equal(mobile.platformId, null)
+  assert.equal(mobile.os, 'mobile')
+})
+
+test('parseRelease extracts all 5 installers, checksums, and 2 CUDA payloads', () => {
+  const sample = {
+    tag_name: 'v0.1.1',
+    name: 'aildb-desktop 0.1.1',
+    published_at: '2026-12-14T08:09:31Z',
+    html_url: 'https://github.com/nighttware/aildb-desktop/releases/tag/v0.1.1',
+    assets: [
+      { name: 'aildb-installer-0.1.1-x86_64-linux.tar.gz', size: 54120408, browser_download_url: 'https://example/l64.tar.gz' },
+      { name: 'aildb-installer-0.1.1-x86_64-linux.tar.gz.sha256', size: 108, browser_download_url: 'https://example/l64.tar.gz.sha256' },
+      { name: 'aildb-installer-0.1.1-aarch64-linux.tar.gz', size: 52955630, browser_download_url: 'https://example/la64.tar.gz' },
+      { name: 'aildb-installer-0.1.1-aarch64-linux.tar.gz.sha256', size: 109, browser_download_url: 'https://example/la64.tar.gz.sha256' },
+      { name: 'aildb-installer-0.1.1-x86_64-windows.exe', size: 63396352, browser_download_url: 'https://example/win.exe' },
+      { name: 'aildb-installer-0.1.1-x86_64-windows.exe.sha256', size: 107, browser_download_url: 'https://example/win.exe.sha256' },
+      { name: 'aildb-installer-0.1.1-aarch64-macos.dmg', size: 17719255, browser_download_url: 'https://example/ma64.dmg' },
+      { name: 'aildb-installer-0.1.1-aarch64-macos.dmg.sha256', size: 106, browser_download_url: 'https://example/ma64.dmg.sha256' },
+      { name: 'aildb-installer-0.1.1-x86_64-macos.dmg', size: 18889154, browser_download_url: 'https://example/mx64.dmg' },
+      { name: 'aildb-installer-0.1.1-x86_64-macos.dmg.sha256', size: 105, browser_download_url: 'https://example/mx64.dmg.sha256' },
+      { name: 'aildb-payload-0.1.1-x86_64-linux-cuda.tar.gz', size: 1027241584, browser_download_url: 'https://example/cuda-l.tar.gz' },
+      { name: 'aildb-payload-0.1.1-x86_64-linux-cuda.tar.gz.sha256', size: 111, browser_download_url: 'https://example/cuda-l.tar.gz.sha256' },
+      { name: 'aildb-payload-0.1.1-x86_64-windows-cuda.tar.gz', size: 663559829, browser_download_url: 'https://example/cuda-w.tar.gz' },
+      { name: 'aildb-payload-0.1.1-x86_64-windows-cuda.tar.gz.sha256', size: 113, browser_download_url: 'https://example/cuda-w.tar.gz.sha256' },
+    ],
+  }
+
+  const parsed = parseRelease(sample)
+  assert.equal(parsed.tag, 'v0.1.1')
+  assert.equal(parsed.version, '0.1.1')
+  for (const pid of PLATFORM_ORDER) {
+    assert.ok(parsed.installers[pid], `missing installer for ${pid}`)
+    assert.ok(parsed.installers[pid].sha256Url.endsWith('.sha256'))
+  }
+  assert.equal(parsed.cudaPayloads.length, 2)
+  assert.equal(formatBytes(54120408), '51.6 MB')
+  assert.equal(formatBytes(1027241584), '979.7 MB')
+  assert.equal(formatBytes(2 * 1024 * 1024 * 1024), '2.00 GB')
+})
+
+test('fallback releases contain every platform', () => {
+  assert.ok(FALLBACK_RELEASES.length >= 2)
+  for (const rel of FALLBACK_RELEASES) {
+    for (const pid of PLATFORM_ORDER) {
+      assert.ok(rel.installers[pid], `${rel.tag} missing ${pid}`)
+    }
+  }
+})
+
+test('documentation has 100% file parity across EN, PT-BR, and ES', () => {
+  const en = walkMarkdown(path.join(siteRoot, 'docs'))
+  const pt = walkMarkdown(path.join(siteRoot, 'pt', 'docs'))
+  const es = walkMarkdown(path.join(siteRoot, 'es', 'docs'))
+
+  assert.equal(en.length, 14)
+  assert.deepEqual(pt, en)
+  assert.deepEqual(es, en)
+})
+
+test('the site is served from the root of its domain', async () => {
+  const { default: config } = await import('../.vitepress/config.mts')
+  assert.equal(config.base, '/')
+  const icon = config.head.find(([tag, attrs]) => tag === 'link' && attrs.rel === 'icon')
+  assert.equal(icon[1].href, '/favicon.svg')
+})

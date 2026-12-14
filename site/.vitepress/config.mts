@@ -191,9 +191,9 @@ export default defineConfig({
           {
             text: 'Repositories',
             items: [
-              { text: 'aildb (Engine, CLI, MCP, Rust)', link: 'https://github.com/CristianosLeite/aildb' },
-              { text: 'aildb-desktop (GUI & Installer)', link: 'https://github.com/CristianosLeite/aildb-desktop' },
-              { text: 'Desktop Releases', link: 'https://github.com/CristianosLeite/aildb-desktop/releases' },
+              { text: 'aildb (Engine, CLI, MCP, Rust)', link: 'https://github.com/nighttware/aildb' },
+              { text: 'aildb-desktop (GUI & Installer)', link: 'https://github.com/nighttware/aildb-desktop' },
+              { text: 'Desktop Releases', link: 'https://github.com/nighttware/aildb-desktop/releases' },
             ],
           },
         ],
@@ -219,9 +219,9 @@ export default defineConfig({
           {
             text: 'Repositórios',
             items: [
-              { text: 'aildb (Motor, CLI, MCP, Rust)', link: 'https://github.com/CristianosLeite/aildb' },
-              { text: 'aildb-desktop (App e Instalador)', link: 'https://github.com/CristianosLeite/aildb-desktop' },
-              { text: 'Releases Desktop', link: 'https://github.com/CristianosLeite/aildb-desktop/releases' },
+              { text: 'aildb (Motor, CLI, MCP, Rust)', link: 'https://github.com/nighttware/aildb' },
+              { text: 'aildb-desktop (App e Instalador)', link: 'https://github.com/nighttware/aildb-desktop' },
+              { text: 'Releases Desktop', link: 'https://github.com/nighttware/aildb-desktop/releases' },
             ],
           },
         ],
@@ -247,9 +247,9 @@ export default defineConfig({
           {
             text: 'Repositorios',
             items: [
-              { text: 'aildb (Motor, CLI, MCP, Rust)', link: 'https://github.com/CristianosLeite/aildb' },
-              { text: 'aildb-desktop (App e Instalador)', link: 'https://github.com/CristianosLeite/aildb-desktop' },
-              { text: 'Releases Desktop', link: 'https://github.com/CristianosLeite/aildb-desktop/releases' },
+              { text: 'aildb (Motor, CLI, MCP, Rust)', link: 'https://github.com/nighttware/aildb' },
+              { text: 'aildb-desktop (App e Instalador)', link: 'https://github.com/nighttware/aildb-desktop' },
+              { text: 'Releases Desktop', link: 'https://github.com/nighttware/aildb-desktop/releases' },
             ],
           },
         ],
@@ -268,7 +268,7 @@ export default defineConfig({
     logo: '/favicon.svg',
     siteTitle: 'aildb',
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/CristianosLeite/aildb-desktop' },
+      { icon: 'github', link: 'https://github.com/nighttware/aildb-desktop' },
     ],
     search: {
       provider: 'local',

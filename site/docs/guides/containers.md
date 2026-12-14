@@ -4,7 +4,7 @@ The `aildb` repository includes a multi-stage `Containerfile` that builds `aildb
 
 ## Building the image
 
-From a checkout of [`CristianosLeite/aildb`](https://github.com/CristianosLeite/aildb):
+From a checkout of [`nighttware/aildb`](https://github.com/nighttware/aildb):
 
 ```bash
 make image                    # builds localhost/aildb:<version> and :latest

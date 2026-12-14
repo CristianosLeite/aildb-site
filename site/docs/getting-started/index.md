@@ -15,8 +15,8 @@ The project is split cleanly into two open-source repositories under the **Apach
 
 | Repository | What it provides |
 |---|---|
-| [`CristianosLeite/aildb`](https://github.com/CristianosLeite/aildb) | Core Rust library (`aildb` crate), single-file binary format, `llama.cpp` embedding engine, CLI (`aildb`), MCP server (`aildb mcp`), and `Containerfile`. |
-| [`CristianosLeite/aildb-desktop`](https://github.com/CristianosLeite/aildb-desktop) | Native desktop client (`aildb-desktop`, built with `iced`) that embeds the `aildb` library directly, plus the cross-platform GPU-aware installer (`aildb-installer`). |
+| [`nighttware/aildb`](https://github.com/nighttware/aildb) | Core Rust library (`aildb` crate), single-file binary format, `llama.cpp` embedding engine, CLI (`aildb`), MCP server (`aildb mcp`), and `Containerfile`. |
+| [`nighttware/aildb-desktop`](https://github.com/nighttware/aildb-desktop) | Native desktop client (`aildb-desktop`, built with `iced`) that embeds the `aildb` library directly, plus the cross-platform GPU-aware installer (`aildb-installer`). |
 
 Nothing from the storage or embedding engine is duplicated in `aildb-desktop`: the desktop app calls the `aildb` Rust library directly and reads/writes the exact same `.aildb` files as the CLI.
 

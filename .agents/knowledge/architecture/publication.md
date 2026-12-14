@@ -19,10 +19,12 @@ waits for review.
   the two programs the site presents, which a workflow was written
   for and never run.
 - **rsync from a machine of GitHub.** The server has a runner of
-  GitHub Actions, but it is registered for another organization and
-  takes no job of this repository; and a runner on the server would
-  run what a workflow of a public repository says, as its user.
-  Rejected for that: the runner of the server.
+  GitHub Actions, of the organization nighttware. When the workflow
+  was written the repository was of another owner, whose jobs that
+  runner does not take; it is of that organization since 2026-12-14,
+  and the choice was kept, for a runner on the server runs what a
+  workflow of a public repository says, as its user, which is
+  `root`. Rejected for that: the runner of the server.
 - **A user that can write the site and nothing else.** The key in
   the secrets of the repository is of the user `aildb-site`, and the
   server takes it only for `rrsync -wo` in the root of the site: no

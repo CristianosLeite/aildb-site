@@ -1,8 +1,8 @@
 // Pure ESM module for OS/architecture detection and GitHub release asset parsing.
 // Shared between the VitePress Vue composables and Node unit tests.
 
-export const REPO_DESKTOP = 'CristianosLeite/aildb-desktop'
-export const REPO_ENGINE = 'CristianosLeite/aildb'
+export const REPO_DESKTOP = 'nighttware/aildb-desktop'
+export const REPO_ENGINE = 'nighttware/aildb'
 export const RELEASES_API = `https://api.github.com/repos/${REPO_DESKTOP}/releases?per_page=20`
 export const RELEASES_PAGE = `https://github.com/${REPO_DESKTOP}/releases`
 export const ENGINE_RELEASES_PAGE = `https://github.com/${REPO_ENGINE}/releases`

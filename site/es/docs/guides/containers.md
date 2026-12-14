@@ -4,7 +4,7 @@ El repositorio `aildb` incluye un `Containerfile` multietapa que compila `aildb`
 
 ## Construir la imagen
 
-Desde un clon de [`CristianosLeite/aildb`](https://github.com/CristianosLeite/aildb):
+Desde un clon de [`nighttware/aildb`](https://github.com/nighttware/aildb):
 
 ```bash
 make image                    # construye localhost/aildb:<version> y :latest

@@ -4,7 +4,7 @@ O repositório `aildb` inclui um `Containerfile` multi-estágio que compila o `a
 
 ## Construindo a imagem
 
-A partir de um clone de [`CristianosLeite/aildb`](https://github.com/CristianosLeite/aildb):
+A partir de um clone de [`nighttware/aildb`](https://github.com/nighttware/aildb):
 
 ```bash
 make image                    # gera localhost/aildb:<versao> e :latest

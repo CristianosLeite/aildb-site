@@ -88,7 +88,7 @@ Only files and entries recorded in `installed.json` are removed; user indexes (`
 
 ## Standalone CLI archives
 
-If you only need the `aildb` CLI and MCP server without the desktop UI (for example on a headless server), download the standalone archive from [`CristianosLeite/aildb/releases`](https://github.com/CristianosLeite/aildb/releases):
+If you only need the `aildb` CLI and MCP server without the desktop UI (for example on a headless server), download the standalone archive from [`nighttware/aildb/releases`](https://github.com/nighttware/aildb/releases):
 
 ```bash
 sha256sum -c aildb-0.3.1-x86_64-linux.tar.gz.sha256
@@ -103,14 +103,14 @@ Both repositories target **Rust 1.90+** (Edition 2024) and compile `llama.cpp` f
 ::: code-group
 
 ```bash [aildb-desktop]
-git clone https://github.com/CristianosLeite/aildb-desktop.git
+git clone https://github.com/nighttware/aildb-desktop.git
 cd aildb-desktop
 make                         # builds target/release/aildb-desktop (CPU)
 cargo build --release --features vulkan  # or cuda, metal
 ```
 
 ```bash [aildb CLI]
-git clone https://github.com/CristianosLeite/aildb.git
+git clone https://github.com/nighttware/aildb.git
 cd aildb
 make                         # builds target/release/aildb (CPU)
 cargo build --release --features vulkan  # or cuda, metal

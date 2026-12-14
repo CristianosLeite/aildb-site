@@ -1,9 +1,9 @@
 # aildb-site
 
-The website of [aildb](https://github.com/CristianosLeite/aildb), a
+The website of [aildb](https://github.com/nighttware/aildb), a
 local, file-based vector database in one portable file, and of its
 desktop client,
-[aildb-desktop](https://github.com/CristianosLeite/aildb-desktop). It
+[aildb-desktop](https://github.com/nighttware/aildb-desktop). It
 is served at https://aildb.org.
 
 The site is in `site/`, written with

@@ -191,7 +191,7 @@ const altMeta = computed(() =>
             </div>
             <p>{{ t.engineRepoDesc }}</p>
             <a
-              href="https://github.com/CristianosLeite/aildb"
+              href="https://github.com/nighttware/aildb"
               target="_blank"
               rel="noopener noreferrer"
               class="aildb-btn aildb-btn-secondary aildb-btn-sm"
@@ -211,7 +211,7 @@ const altMeta = computed(() =>
             <p>{{ t.desktopRepoDesc }}</p>
             <div class="eco-links">
               <a
-                href="https://github.com/CristianosLeite/aildb-desktop"
+                href="https://github.com/nighttware/aildb-desktop"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="aildb-btn aildb-btn-secondary aildb-btn-sm"

@@ -88,7 +88,7 @@ Solo se eliminan los archivos y entradas registrados en `installed.json`; tus í
 
 ## Binarios CLI independientes (sin Escritorio)
 
-Si solo necesitas el ejecutable `aildb` (CLI y servidor MCP) para servidores sin entorno gráfico, descarga el archivo independiente en [`CristianosLeite/aildb/releases`](https://github.com/CristianosLeite/aildb/releases):
+Si solo necesitas el ejecutable `aildb` (CLI y servidor MCP) para servidores sin entorno gráfico, descarga el archivo independiente en [`nighttware/aildb/releases`](https://github.com/nighttware/aildb/releases):
 
 ```bash
 sha256sum -c aildb-0.3.1-x86_64-linux.tar.gz.sha256
@@ -103,14 +103,14 @@ Ambos repositorios requieren **Rust 1.90+** (Edition 2024) y compilan `llama.cpp
 ::: code-group
 
 ```bash [aildb-desktop]
-git clone https://github.com/CristianosLeite/aildb-desktop.git
+git clone https://github.com/nighttware/aildb-desktop.git
 cd aildb-desktop
 make                         # compila target/release/aildb-desktop (CPU)
 cargo build --release --features vulkan  # o cuda, metal
 ```
 
 ```bash [aildb CLI]
-git clone https://github.com/CristianosLeite/aildb.git
+git clone https://github.com/nighttware/aildb.git
 cd aildb
 make                         # compila target/release/aildb (CPU)
 cargo build --release --features vulkan  # o cuda, metal

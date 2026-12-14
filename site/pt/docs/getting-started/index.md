@@ -15,8 +15,8 @@ O projeto é organizado em dois repositórios open-source sob a **Apache License
 
 | Repositório | O que entrega |
 |---|---|
-| [`CristianosLeite/aildb`](https://github.com/CristianosLeite/aildb) | Biblioteca Rust (`aildb`), formato binário de arquivo único, motor de embeddings `llama.cpp`, CLI (`aildb`), servidor MCP (`aildb mcp`) e `Containerfile`. |
-| [`CristianosLeite/aildb-desktop`](https://github.com/CristianosLeite/aildb-desktop) | Cliente desktop nativo (`aildb-desktop`, em `iced`) que embute a biblioteca `aildb` diretamente, além do instalador multiplataforma com detecção de GPU (`aildb-installer`). |
+| [`nighttware/aildb`](https://github.com/nighttware/aildb) | Biblioteca Rust (`aildb`), formato binário de arquivo único, motor de embeddings `llama.cpp`, CLI (`aildb`), servidor MCP (`aildb mcp`) e `Containerfile`. |
+| [`nighttware/aildb-desktop`](https://github.com/nighttware/aildb-desktop) | Cliente desktop nativo (`aildb-desktop`, em `iced`) que embute a biblioteca `aildb` diretamente, além do instalador multiplataforma com detecção de GPU (`aildb-installer`). |
 
 Nada do motor de armazenamento ou de embeddings é duplicado no `aildb-desktop`: o aplicativo chama a biblioteca Rust `aildb` diretamente e lê/escreve exatamente os mesmos arquivos `.aildb` da CLI.
 

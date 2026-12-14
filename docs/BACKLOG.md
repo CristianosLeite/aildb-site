@@ -19,3 +19,8 @@ What is done, newest last. What is left is in [TODO.md](TODO.md).
   publishes `main` and compares what is served with what it built,
   and `test` runs `make test` for a pull request
   ([deploy.md](deploy.md)).
+- [x] The repositories named by their new owner (2026-12-14): aildb,
+  aildb-desktop and this repository were transferred to the
+  organization nighttware, and every address of them in a page, a
+  component, a test and a document says so. The site asks GitHub for
+  the releases of `nighttware/aildb-desktop`.

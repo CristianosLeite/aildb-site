@@ -4,13 +4,13 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## What this is
 
-aildb-site is the website of aildb (https://github.com/CristianosLeite/aildb), a local, file-based vector database in one portable file, and of its desktop client, aildb-desktop (https://github.com/CristianosLeite/aildb-desktop): the page that presents them, the downloads of the installers and the documentation for a person who uses them, in English, Portuguese and Spanish. It is a static site, served at https://aildb.org.
+aildb-site is the website of aildb (https://github.com/nighttware/aildb), a local, file-based vector database in one portable file, and of its desktop client, aildb-desktop (https://github.com/nighttware/aildb-desktop): the page that presents them, the downloads of the installers and the documentation for a person who uses them, in English, Portuguese and Spanish. It is a static site, served at https://aildb.org.
 
 Nothing of the engine or of the window is written here. What a page says of a command, a file or a figure is what the documents of those two repositories say, and a change there that a page describes is a change here.
 
 ## State
 
-The repository was begun on 2026-12-14 with its rules alone, the first commit of `main`. The site was written in a work tree of aildb-desktop, as its directory `site/`, where it was committed nowhere, and was moved here on 2026-12-14; it was served from a directory of an address there, `/aildb-desktop/`, and is served from the root of its own here. It is served at https://aildb.org since 2026-12-14, by nginx on a server that has other sites, with a certificate of Let's Encrypt for `aildb.org` and `www.aildb.org`; the workflow `deploy` publishes `main` there, and to merge is the owner's. `docs/TODO.md` has what is left and `docs/BACKLOG.md` what is done. What was chosen by the agent waits for review: `.agents/knowledge/status/open-items.md` lists it.
+The repository was begun on 2026-12-14 with its rules alone, the first commit of `main`. It is https://github.com/nighttware/aildb-site, of the organization nighttware, to which it was transferred that day with aildb and aildb-desktop; it was created as `CristianosLeite/aildb-site`, an address that GitHub still redirects. The site was written in a work tree of aildb-desktop, as its directory `site/`, where it was committed nowhere, and was moved here on 2026-12-14; it was served from a directory of an address there, `/aildb-desktop/`, and is served from the root of its own here. It is served at https://aildb.org since 2026-12-14, by nginx on a server that has other sites, with a certificate of Let's Encrypt for `aildb.org` and `www.aildb.org`; the workflow `deploy` publishes `main` there, and to merge is the owner's. `docs/TODO.md` has what is left and `docs/BACKLOG.md` what is done. What was chosen by the agent waits for review: `.agents/knowledge/status/open-items.md` lists it.
 
 The document the code follows, changed in the commit that changes what it describes:
 

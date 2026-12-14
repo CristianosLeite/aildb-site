@@ -8,7 +8,7 @@ Referencia el repositorio `aildb` mediante su etiqueta de release:
 
 ```toml
 [dependencies]
-aildb = { git = "https://github.com/CristianosLeite/aildb", tag = "v0.3.1" }
+aildb = { git = "https://github.com/nighttware/aildb", tag = "v0.3.1" }
 ```
 
 ### Feature flags

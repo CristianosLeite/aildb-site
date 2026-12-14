@@ -114,7 +114,7 @@ test('parseRelease extracts all 5 installers, checksums, and 2 CUDA payloads', (
     tag_name: 'v0.1.1',
     name: 'aildb-desktop 0.1.1',
     published_at: '2026-12-14T08:09:31Z',
-    html_url: 'https://github.com/CristianosLeite/aildb-desktop/releases/tag/v0.1.1',
+    html_url: 'https://github.com/nighttware/aildb-desktop/releases/tag/v0.1.1',
     assets: [
       { name: 'aildb-installer-0.1.1-x86_64-linux.tar.gz', size: 54120408, browser_download_url: 'https://example/l64.tar.gz' },
       { name: 'aildb-installer-0.1.1-x86_64-linux.tar.gz.sha256', size: 108, browser_download_url: 'https://example/l64.tar.gz.sha256' },

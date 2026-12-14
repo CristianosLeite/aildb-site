@@ -11,5 +11,8 @@ What is left to do. What is done is in [BACKLOG.md](BACKLOG.md).
 
 ## Publication
 
-- [ ] The site served at https://aildb.org, and published again when
-  `main` changes.
+- [ ] The workflow `deploy` run on a machine of GitHub: it runs when
+  its branch is merged, and its rsync was run from another machine
+  ([deploy.md](deploy.md)).
+- [ ] The server has no address of IPv6 for `aildb.org`: the name has
+  no record AAAA.

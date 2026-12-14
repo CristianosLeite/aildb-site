@@ -15,7 +15,8 @@ make
 make test
 ```
 
-[docs/TODO.md](docs/TODO.md) has what is left to do, and
+[docs/deploy.md](docs/deploy.md) says how `main` is published,
+[docs/TODO.md](docs/TODO.md) what is left to do, and
 [AGENTS.md](AGENTS.md) says how the repository is worked on.
 
 aildb-site is distributed under the Apache License 2.0

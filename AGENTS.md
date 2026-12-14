@@ -10,13 +10,18 @@ Nothing of the engine or of the window is written here. What a page says of a co
 
 ## State
 
-The repository was begun on 2026-12-14 with its rules alone, the first commit of `main`. The site was written in a work tree of aildb-desktop, as its directory `site/`, where it was committed nowhere, and was moved here on 2026-12-14; it was served from a directory of an address there, `/aildb-desktop/`, and is served from the root of its own here. Nothing is served at https://aildb.org yet: `docs/TODO.md` has what is left and `docs/BACKLOG.md` what is done. What was chosen by the agent waits for review: `.agents/knowledge/status/open-items.md` lists it.
+The repository was begun on 2026-12-14 with its rules alone, the first commit of `main`. The site was written in a work tree of aildb-desktop, as its directory `site/`, where it was committed nowhere, and was moved here on 2026-12-14; it was served from a directory of an address there, `/aildb-desktop/`, and is served from the root of its own here. It is served at https://aildb.org since 2026-12-14, by nginx on a server that has other sites, with a certificate of Let's Encrypt for `aildb.org` and `www.aildb.org`; the workflow `deploy` publishes `main` there, and to merge is the owner's. `docs/TODO.md` has what is left and `docs/BACKLOG.md` what is done. What was chosen by the agent waits for review: `.agents/knowledge/status/open-items.md` lists it.
+
+The document the code follows, changed in the commit that changes what it describes:
+
+- `docs/deploy.md`: the publication: the workflow `deploy` and what it compares, the two secrets, what is of the site on the server (its user, its root, its file of nginx, its certificate), what was checked.
 
 How it is built and tested:
 
 - `make` is `npm ci` and `npm run docs:build` in `site/`, which writes the site into `site/.vitepress/dist`. It needs Node, and the network for the packages; it was run with Node 24.
 - `make test` is `npm ci`, `npm test` and `npm run docs:build`: the tests of `site/scripts/`, which `node --test` runs, and a build of every page, which fails for a link to a page that is not there.
 - `make dev` serves the site on the machine as it is edited.
+- `.github/workflows/test.yml` runs `make test` for a pull request to `main`. `.github/workflows/deploy.yml` runs it for a push to `main` and then writes `site/.vitepress/dist` into the root of the site on the server by rsync, with the secrets `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS`.
 
 Where things are:
 
@@ -45,6 +50,7 @@ The rules for commits, pull requests and written text are those of the repositor
 - A figure in a page or a document is one that a command of this repository, of aildb or of aildb-desktop printed, copied from the document of that repository that has it; say where it is from. Do not edit a figure by hand or carry one over from a run that was not made.
 - A requirement is met when a test shows it.
 - A document is changed in the commit that changes what it describes.
+- Nothing is changed on the server but what is of this site: its root, its file of nginx, its certificate and its user. A change there is made after a copy of what it touches, tested with `nginx -t`, applied by a reload, and written in `docs/deploy.md`.
 - No secret is committed: no key, no password and no token, in a file, a workflow or a document. A workflow takes one from the secrets of the repository, by its name.
 
 ## Knowledge base

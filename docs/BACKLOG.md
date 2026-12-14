@@ -11,3 +11,11 @@ What is done, newest last. What is left is in [TODO.md](TODO.md).
   languages. It is served from the root of its address, and a test
   shows it. `make` builds it and `make test` runs its tests and a
   build.
+- [x] The site served at https://aildb.org (2026-12-14): a user of
+  the server that can write the root of the site by rsync and nothing
+  else, a file of nginx and a certificate of Let's Encrypt for
+  `aildb.org` and `www.aildb.org`, added beside those of the other
+  sites of the server, which answer as before. The workflow `deploy`
+  publishes `main` and compares what is served with what it built,
+  and `test` runs `make test` for a pull request
+  ([deploy.md](deploy.md)).

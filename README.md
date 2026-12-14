@@ -6,6 +6,15 @@ desktop client,
 [aildb-desktop](https://github.com/CristianosLeite/aildb-desktop). It
 is served at https://aildb.org.
 
+The site is in `site/`, written with
+[VitePress](https://vitepress.dev) in English, Portuguese and
+Spanish. It is built and tested with Node:
+
+```
+make
+make test
+```
+
 [docs/TODO.md](docs/TODO.md) has what is left to do, and
 [AGENTS.md](AGENTS.md) says how the repository is worked on.
 

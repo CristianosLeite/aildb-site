@@ -1,0 +1,96 @@
+# Inicio Rápido
+
+Pasa de cero a búsqueda semántica local e integración MCP con agentes de IA en cinco minutos.
+
+## Camino A: Aplicación de Escritorio
+
+1. **Abre `aildb-desktop`** desde el menú de aplicaciones o la terminal. Se inicia directamente en la vista **Search**.
+2. **Abre una carpeta de proyecto**: Haz clic en **Open folder** (o pega la ruta de una carpeta existente en el campo de búsqueda y pulsa Enter).
+3. **Indexa la carpeta**: Cambia a la pestaña **Index** en la barra lateral izquierda.
+   - Si dejaste que `aildb-installer` descargara el modelo GGUF predeterminado, la ruta del modelo y los prefijos (`search_document: ` / `search_query: `) ya estarán rellenos.
+   - De lo contrario, pulsa **Browse** para elegir cualquier modelo GGUF local.
+   - Pulsa **Index directory** y sigue el progreso en vivo mientras se fragmentan e indexan los archivos en `TU_CARPETA/.aildb`.
+4. **Busca en lenguaje natural**: Vuelve a **Search**, escribe una pregunta (por ejemplo `"how does crash recovery work?"`) y pulsa Enter.
+   - Haz clic en cualquier tarjeta de resultado para abrir la vista previa completa en el panel derecho.
+   - Abre **Options** en el compositor para ajustar el límite (`-k`), filtros de metadatos (ej. `language=rust`), `recall` o activar `No refresh`.
+5. **Conecta un agente de IA**: Abre la pestaña **MCP** y pulsa **Copy** en la tarjeta de **Claude Code**, **Codex** o **JSON (`mcpServers`)**.
+
+## Camino B: Línea de Comandos (CLI)
+
+### 1. Indexa un directorio
+
+Apunta `aildb index` a cualquier repositorio o carpeta indicando tu modelo GGUF una sola vez:
+
+```bash
+aildb index ~/src/project \
+  -m ~/.local/share/aildb/models/nomic-embed-text-v1.5.Q4_K_M.gguf \
+  --document-prefix "search_document: " \
+  --query-prefix "search_query: "
+```
+
+La salida es una única línea JSON de resumen:
+
+```json
+{"files":212,"records":1840,"added":212,"changed":0,"removed":0,"unchanged":0,"embedded":1840,"passed_over":14,"rebuilt":false,"compacted":false,"git":true,"bytes":6120448}
+```
+
+El índice se guarda en `~/src/project/.aildb`, incluyendo la ruta del modelo, los prefijos y los hashes de los archivos rastreados.
+
+### 2. Busca con palabras
+
+No necesitas volver a indicar el modelo. Cada búsqueda actualiza automáticamente archivos nuevos o modificados antes de puntuar:
+
+```bash
+aildb search ~/src/project \
+  --text "what happens when a build is interrupted" \
+  -k 5 --data
+```
+
+Filtra por lenguaje, prefijo de ruta o rango de líneas con `-f`:
+
+```bash
+aildb search ~/src/project \
+  --text "atomic rename durability" \
+  -f "language=rust" \
+  -f "path^=src/store/" \
+  -k 5 --data
+```
+
+Cada resultado se imprime en JSON Lines:
+
+```json
+{"rank":1,"score":0.8731268,"name":"src/store/writer.rs:41-80","fields":{"end":80,"language":"rust","path":"src/store/writer.rs","start":41},"data":"..."}
+```
+
+### 3. Verifica la integridad
+
+Comprueba cabeceras, segmentos y sumas CRC-32 de tu archivo `.aildb`:
+
+```bash
+aildb check ~/src/project/.aildb
+```
+
+### 4. Conecta con Claude Code o Codex vía MCP
+
+Expón el mismo directorio indexado a tu agente de IA sin configuración adicional:
+
+::: code-group
+
+```bash [Claude Code]
+claude mcp add aildb -- aildb mcp -d ~/src/project
+```
+
+```toml [Codex (~/.codex/config.toml)]
+[mcp_servers.aildb]
+command = "aildb"
+args = ["mcp", "-d", "/home/tu/src/project"]
+```
+
+:::
+
+## Siguientes pasos
+
+- Explora las cinco vistas en la [Guía de Vistas de Escritorio](/es/docs/desktop/views).
+- Aprende sobre fragmentación, PDFs y actualización incremental en [Indexación de Directorios](/es/docs/cli/directory-indexing).
+- Crea bases vectoriales personalizadas en [Índices Personalizados y Filtros](/es/docs/cli/custom-indexes).
+- Configura la [Integración MCP](/es/docs/guides/mcp-integration) y [Embeddings y GPU](/es/docs/guides/embeddings-gpu).

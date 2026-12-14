@@ -1,7 +1,7 @@
 ---
 title: A repository of its own
 last-verified: 2026-12-14
-sources: AGENTS.md, README.md
+sources: AGENTS.md, README.md, Makefile, site/.vitepress/config.mts, site/scripts/verify-site.mjs
 status: current
 ---
 
@@ -33,3 +33,14 @@ The website of aildb is a repository of its own, aildb-site, since
   is on `main`; everything after it goes through a pull request.
 - **The name `aildb-site` and the Apache License 2.0**, as the two
   repositories it stands beside.
+- **The site as it was written, from the root of its address.** The
+  sources are those of the work tree of aildb-desktop, with one
+  change: the site was to be served by GitHub Pages under
+  `/aildb-desktop/` and is served from `/` of a domain of its own. A
+  test reads the configuration and compares it. The pages were not
+  read again against the documents they were written from.
+- **`make` and `make test` as in the two repositories**, so that a
+  pull request is checked by the command a person runs. The tests are
+  those of `node --test`, with no package for them; the one of the
+  configuration imports a file of TypeScript, which Node does by
+  itself since its version 22.18.

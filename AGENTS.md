@@ -10,7 +10,28 @@ Nothing of the engine or of the window is written here. What a page says of a co
 
 ## State
 
-The repository was begun on 2026-12-14 with its rules alone, the first commit of `main`. The site is not in it yet and nothing is served at https://aildb.org: `docs/TODO.md` has what is left and `docs/BACKLOG.md` what is done. What was chosen by the agent waits for review: `.agents/knowledge/status/open-items.md` lists it.
+The repository was begun on 2026-12-14 with its rules alone, the first commit of `main`. The site was written in a work tree of aildb-desktop, as its directory `site/`, where it was committed nowhere, and was moved here on 2026-12-14; it was served from a directory of an address there, `/aildb-desktop/`, and is served from the root of its own here. Nothing is served at https://aildb.org yet: `docs/TODO.md` has what is left and `docs/BACKLOG.md` what is done. What was chosen by the agent waits for review: `.agents/knowledge/status/open-items.md` lists it.
+
+How it is built and tested:
+
+- `make` is `npm ci` and `npm run docs:build` in `site/`, which writes the site into `site/.vitepress/dist`. It needs Node, and the network for the packages; it was run with Node 24.
+- `make test` is `npm ci`, `npm test` and `npm run docs:build`: the tests of `site/scripts/`, which `node --test` runs, and a build of every page, which fails for a link to a page that is not there.
+- `make dev` serves the site on the machine as it is edited.
+
+Where things are:
+
+- `site/` is the site, of VitePress: `index.md`, `pt/index.md` and `es/index.md` are the first page in each language, and `docs/`, `pt/docs/` and `es/docs/` the documentation, the same files in each.
+- `site/.vitepress/config.mts` is the configuration: the address the site is served from, the languages, the menus and the script that takes a first visit to the language of its browser.
+- `site/.vitepress/theme/` draws what VitePress has not: `components/` (the first page, the downloads, the pictures of the window), `i18n/ui.ts` (the texts of those in each language) and `composables/` (the releases of aildb-desktop, asked of GitHub by the browser, with the list that is shown when it does not answer).
+- `site/public/` is what is served as it is: the icon and the pictures of the window and of the installer.
+- `site/scripts/verify-site.mjs` is the tests.
+
+## Site
+
+- The packages are those of `site/package-lock.json`, which is committed, and are installed by `npm ci`.
+- A page of the documentation is in the three languages, under the same name: a page is added, renamed or taken away in all of them in one commit.
+- A link to a page of the site is written from its root (`/docs/...`), and a component gives one to `withBase`.
+- Every test is in `site/scripts/`. No test asks the network: what the site asks of GitHub is given to the test as a value.
 
 ## Rules
 

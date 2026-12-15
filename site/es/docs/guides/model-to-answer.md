@@ -29,7 +29,7 @@ Qwen3-Embedding no tiene nada antes de un documento, por eso no se pasa `--docum
 ## 2. Busca, y lee la puntuación por lo que es
 
 ```bash
-aildb search ~/notes --text "how long are the daily backups kept?" -k 4
+aildb search ~/notes --text "how long are the daily backups kept?" -k 4 --data
 ```
 
 ```json

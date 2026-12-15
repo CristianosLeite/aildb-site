@@ -283,6 +283,33 @@ test('every versioned command of a page names the release of the fixture', () =>
   assert.deepEqual(found['es/docs'], found.docs)
 })
 
+test('a search that is shown with its result asks for what the result has', () => {
+  // `aildb search` prints the text of a passage only with --data: a page that
+  // shows a record with `data` after a command without it shows what the
+  // command does not print
+  const shown = /```(?:bash|sh)\n((?:(?!```)[\s\S])*?aildb search(?:(?!```)[\s\S])*?)```\s*(?:(?!```|^#)[^\n]*\n)*?```json\n([^\n]+)\n/gm
+  const counts = {}
+  for (const locale of ['docs', 'pt/docs', 'es/docs']) {
+    const root = path.join(siteRoot, ...locale.split('/'))
+    counts[locale] = 0
+    for (const file of walkMarkdown(root)) {
+      const text = fs.readFileSync(path.join(root, file), 'utf8')
+      for (const m of text.matchAll(shown)) {
+        const [, command, line] = m
+        const record = JSON.parse(line)
+        const keys = ['rank', 'score', 'name', 'fields']
+        if (/(^|\s)--data(\s|$)/.test(command)) keys.push('data')
+        assert.deepEqual(Object.keys(record), keys, `${locale}/${file}: ${command.trim().split('\n')[0]}`)
+        counts[locale] += 1
+      }
+    }
+  }
+  // the quickstart and the guide from a model to an answer, in each language
+  assert.ok(counts.docs >= 2, `${counts.docs} searches with a result`)
+  assert.equal(counts['pt/docs'], counts.docs)
+  assert.equal(counts['es/docs'], counts.docs)
+})
+
 test('the site is served from the root of its domain', async () => {
   const { default: config } = await import('../.vitepress/config.mts')
   assert.equal(config.base, '/')

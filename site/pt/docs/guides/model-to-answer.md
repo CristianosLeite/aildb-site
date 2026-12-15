@@ -29,7 +29,7 @@ O Qwen3-Embedding não tem nada antes de um documento, por isso `--document-pref
 ## 2. Busque, e leia a pontuação pelo que ela é
 
 ```bash
-aildb search ~/notes --text "how long are the daily backups kept?" -k 4
+aildb search ~/notes --text "how long are the daily backups kept?" -k 4 --data
 ```
 
 ```json

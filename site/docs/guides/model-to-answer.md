@@ -29,7 +29,7 @@ Qwen3-Embedding has nothing before a document, so `--document-prefix` is not giv
 ## 2. Search, and read the score for what it is
 
 ```bash
-aildb search ~/notes --text "how long are the daily backups kept?" -k 4
+aildb search ~/notes --text "how long are the daily backups kept?" -k 4 --data
 ```
 
 ```json

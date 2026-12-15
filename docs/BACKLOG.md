@@ -53,3 +53,7 @@ What is done, newest last. What is left is in [TODO.md](TODO.md).
   `min_score`; the device, the least score, the history and the
   run in sentences of the window; `file`, `last` and `device` of
   `gui.json`.
+- [x] The lists that are shown when GitHub does not answer
+  (`releases-core.mjs`) have aildb 0.3.2 and aildb-desktop 0.1.2
+  first (2026-12-15), with the bytes that GitHub lists for the
+  files of each release, which were published that day.

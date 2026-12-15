@@ -347,6 +347,13 @@ function makeFallbackEngineRelease(version, publishedAt, sizes) {
 
 // The bytes are those GitHub lists for the assets of each release.
 export const FALLBACK_ENGINE_RELEASES = [
+  makeFallbackEngineRelease('0.3.2', '2026-12-15T12:45:17Z', {
+    'linux-x86_64': 3929383,
+    'linux-aarch64': 3710880,
+    'windows-x86_64': 3132306,
+    'macos-aarch64': 4159762,
+    'macos-x86_64': 4477058,
+  }),
   makeFallbackEngineRelease('0.3.1', '2026-12-14T04:56:20Z', {
     'linux-x86_64': 3911558,
     'linux-aarch64': 3693288,
@@ -407,6 +414,15 @@ function makeFallbackRelease(version, publishedAt, sizes) {
 }
 
 export const FALLBACK_RELEASES = [
+  makeFallbackRelease('0.1.2', '2026-12-15T16:36:28Z', {
+    linuxX64: 54300922,
+    linuxArm64: 53124699,
+    winX64: 63587840,
+    macArm64: 17805795,
+    macX64: 18977082,
+    cudaLinux: 1027315117,
+    cudaWin: 663652082,
+  }),
   makeFallbackRelease('0.1.1', '2026-12-14T08:09:31Z', {
     linuxX64: 54120408,
     linuxArm64: 52955630,

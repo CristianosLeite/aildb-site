@@ -31,6 +31,7 @@ Supported MCP protocol versions: `2025-06-18`, `2025-03-26`, and `2024-11-05`.
 | `limit` | `integer` | Maximum results (`1..=100`, default `10`). |
 | `filters` | `string[]` | Optional filter strings (`language=rust`, `path^=src/`, `start>=100`). |
 | `recall` | `number` | Optional recall target in `(0, 1]` for grouped indexes; exact search if omitted. |
+| `min_score` | `number` | Optional least score, as `--min-score` (aildb 0.3.2): only results of at least this score, which may be none. Not for an `l2` index. |
 
 ### Response (`structuredContent` + text)
 
@@ -52,6 +53,8 @@ Supported MCP protocol versions: `2025-06-18`, `2025-03-26`, and `2024-11-05`.
   ]
 }
 ```
+
+Since aildb 0.3.2, when a result comes from a PDF file some of whose pages could not be read, `structuredContent` also has `partial`, with each such file and its page numbers (`{"path":"manuals/pump.pdf","pages":[2,17]}`), and the text says so: an answer drawn from that file may be missing what those pages say.
 
 ## Connecting to AI clients
 

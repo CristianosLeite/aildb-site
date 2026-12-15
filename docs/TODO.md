@@ -16,3 +16,9 @@ What is left to do. What is done is in [BACKLOG.md](BACKLOG.md).
   ([deploy.md](deploy.md)).
 - [ ] The server has no address of IPv6 for `aildb.org`: the name has
   no record AAAA.
+
+## Release and retrieval documentation
+
+- [ ] `ENGINE_OF_DESKTOP` of `releases-core.mjs` is given a line for
+  each release of aildb-desktop, by the tag of aildb that its
+  `Cargo.toml` names: no release says which engine it installs.

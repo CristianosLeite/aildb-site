@@ -36,7 +36,7 @@ aildb index DIRECTORIO
 ### Resumen JSON de salida
 
 ```json
-{"files":212,"records":1840,"added":2,"changed":1,"removed":0,"unchanged":209,"embedded":31,"passed_over":14,"rebuilt":false,"compacted":false,"git":true,"bytes":6120448}
+{"files":212,"records":1840,"added":2,"changed":1,"removed":0,"unchanged":209,"embedded":31,"passed_over":14,"rebuilt":false,"compacted":false,"git":true,"bytes":6120448,"partial":[{"path":"manuals/pump.pdf","pages":[2,17]}]}
 ```
 
 ## Descubrimiento de archivos, texto y PDFs
@@ -46,6 +46,7 @@ aildb index DIRECTORIO
 - **Seguridad**: Nunca sigue enlaces simbólicos. Omite nombres no UTF-8. Normaliza rutas con `/` en todos los sistemas.
 - **Texto UTF-8**: Cualquier archivo de texto UTF-8 válido. Archivos mayores de **1 MiB (1,048,576 bytes)** se leen en streaming en bloques de 64 KiB manteniendo la memoria acotada.
 - **Documentos PDF**: Los archivos `.pdf` que empiezan por `%PDF-` se extraen página por página (`language="pdf"`, `start` y `end` con el número de página desde 1). Las páginas ilegibles o sin texto se omiten de forma segura.
+- **PDF parciales** (aildb 0.3.2): un PDF con una página que no se pudo leer aparece en `partial`, con los números de las páginas que quedaron fuera, en cada ejecución y en la herramienta MCP; sus otras páginas se indexan y se buscan.
 
 ## Reglas de fragmentación y metadatos
 
@@ -77,3 +78,4 @@ aildb search DIRECTORIO --text "where is the file lock acquired?" -k 5 --data
 - Actualiza automáticamente el índice antes de buscar para incluir cambios aún sin commit.
 - Usa `--stale` para omitir la actualización y consultar el `.aildb` publicado tal cual.
 - Combina con [filtros de metadatos](/es/docs/cli/custom-indexes#filtros-de-metadatos--f), `-r / --recall`, `-p / --probes`, `--device` o `--threads`.
+- `--min-score PUNTUACIÓN` (aildb 0.3.2) imprime solo los registros con al menos esa puntuación, para índices de coseno o producto interno. Es opcional y no tiene valor por defecto: la puntuación es una similitud que compara resultados de un mismo modelo y una misma colección, no una probabilidad, y la evaluación del motor no encontró un umbral que separe una pregunta sin respuesta de una con respuesta.

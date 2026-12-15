@@ -56,8 +56,10 @@ Uma linha por resultado, do mais próximo ao mais distante (`rank` começa em `1
 ### `aildb index`
 
 ```json
-{"files":212,"records":1840,"added":2,"changed":1,"removed":0,"unchanged":209,"embedded":31,"passed_over":14,"rebuilt":false,"compacted":false,"git":true,"bytes":6120448}
+{"files":212,"records":1840,"added":2,"changed":1,"removed":0,"unchanged":209,"embedded":31,"passed_over":14,"rebuilt":false,"compacted":false,"git":true,"bytes":6120448,"partial":[{"path":"manuals/pump.pdf","pages":[2,17]}]}
 ```
+
+`partial` (aildb 0.3.2) lista os PDFs do índice que têm páginas que não puderam ser lidas, cada um com seu `path` e os números dessas `pages`; é uma lista vazia quando todas as páginas foram lidas.
 
 ### `aildb check`
 

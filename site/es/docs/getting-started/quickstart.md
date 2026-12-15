@@ -7,7 +7,7 @@ Pasa de cero a búsqueda semántica local e integración MCP con agentes de IA e
 1. **Abre `aildb-desktop`** desde el menú de aplicaciones o la terminal. Se inicia directamente en la vista **Search**.
 2. **Abre una carpeta de proyecto**: Haz clic en **Open folder** (o pega la ruta de una carpeta existente en el campo de búsqueda y pulsa Enter).
 3. **Indexa la carpeta**: Cambia a la pestaña **Index** en la barra lateral izquierda.
-   - Si dejaste que `aildb-installer` descargara el modelo GGUF predeterminado, la ruta del modelo y los prefijos (`search_document: ` / `search_query: `) ya estarán rellenos.
+   - Si dejaste que `aildb-installer` descargara el modelo GGUF predeterminado, la ruta del modelo y sus prefijos ya estarán rellenos, y una línea sobre ellos dice qué modelo es (Qwen3-Embedding-0.6B con tarjeta gráfica, nomic-embed-text v1.5 solo con el procesador).
    - De lo contrario, pulsa **Browse** para elegir cualquier modelo GGUF local.
    - Pulsa **Index directory** y sigue el progreso en vivo mientras se fragmentan e indexan los archivos en `TU_CARPETA/.aildb`.
 4. **Busca en lenguaje natural**: Vuelve a **Search**, escribe una pregunta (por ejemplo `"how does crash recovery work?"`) y pulsa Enter.

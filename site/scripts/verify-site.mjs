@@ -9,7 +9,11 @@ import {
   parseRelease,
   formatBytes,
   FALLBACK_RELEASES,
+  FALLBACK_ENGINE_RELEASES,
   PLATFORM_ORDER,
+  parseEngineRelease,
+  engineReleases,
+  engineOfDesktop,
 } from '../.vitepress/theme/composables/releases-core.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -155,14 +159,177 @@ test('fallback releases contain every platform', () => {
   }
 })
 
+test('the releases of the engine are read apart from those of the desktop', () => {
+  const asset = (name, size) => [
+    { name, size, browser_download_url: `https://example/${name}` },
+    { name: `${name}.sha256`, size: 99, browser_download_url: `https://example/${name}.sha256` },
+  ]
+  const whole = {
+    tag_name: 'v0.3.2',
+    published_at: '2026-12-14T04:56:20Z',
+    html_url: 'https://github.com/nighttware/aildb/releases/tag/v0.3.2',
+    assets: [
+      ...asset('aildb-0.3.2-x86_64-linux.tar.gz', 3929383),
+      ...asset('aildb-0.3.2-aarch64-linux.tar.gz', 3710880),
+      ...asset('aildb-0.3.2-x86_64-windows.tar.gz', 3132306),
+      ...asset('aildb-0.3.2-aarch64-macos.tar.gz', 4159762),
+      ...asset('aildb-0.3.2-x86_64-macos.tar.gz', 4477058),
+    ],
+  }
+  // a version before 0.3.0, which had no archive for three of the platforms
+  const older = {
+    tag_name: 'v0.2.3',
+    assets: [...asset('aildb-0.2.3-x86_64-linux.tar.gz', 221007), ...asset('aildb-0.2.3-x86_64-windows.tar.gz', 256295)],
+  }
+  const parsed = parseEngineRelease(whole)
+  assert.equal(parsed.version, '0.3.2')
+  for (const pid of PLATFORM_ORDER) {
+    assert.ok(parsed.archives[pid], `missing archive for ${pid}`)
+    assert.ok(parsed.archives[pid].sha256Url.endsWith('.sha256'))
+  }
+  assert.equal(parsed.archives['macos-aarch64'].name, 'aildb-0.3.2-aarch64-macos.tar.gz')
+  assert.equal(parsed.archives['linux-x86_64'].size, 3929383)
+
+  const draft = { ...whole, tag_name: 'v9.9.9', draft: true }
+  assert.deepEqual(
+    engineReleases([draft, whole, older]).map((r) => r.tag),
+    ['v0.3.2'],
+  )
+  assert.deepEqual(engineReleases(null), [])
+
+  // what the page shows when GitHub does not answer is what it would have said
+  const base = 'https://github.com/nighttware/aildb/releases/download/v0.3.2'
+  for (const pid of PLATFORM_ORDER) {
+    const { name, size } = parsed.archives[pid]
+    assert.deepEqual(FALLBACK_ENGINE_RELEASES[0].archives[pid], {
+      platformId: pid,
+      name,
+      size,
+      url: `${base}/${name}`,
+      sha256Url: `${base}/${name}.sha256`,
+    })
+  }
+})
+
+test('each release of the desktop names the engine it installs', () => {
+  for (const rel of FALLBACK_RELEASES) {
+    assert.match(engineOfDesktop(rel.version), /^\d+\.\d+\.\d+$/, rel.tag)
+    assert.notEqual(engineOfDesktop(rel.version), rel.version)
+  }
+  assert.equal(engineOfDesktop('v0.1.1'), '0.3.1')
+  assert.equal(engineOfDesktop('9.9.9'), '')
+})
+
+test('the download block shows both versions and the archive of the command line', () => {
+  const vue = fs.readFileSync(path.join(siteRoot, '.vitepress/theme/components/DownloadMatrix.vue'), 'utf8')
+  const template = vue.slice(vue.indexOf('<template>'))
+  // the two versions, each beside its name
+  assert.ok(template.includes('{{ t.desktopName }} {{ selectedRelease.tag }}'))
+  assert.ok(template.includes('{{ t.engineName }} v{{ bundledEngine }}'))
+  assert.ok(template.includes('{{ t.engineName }} {{ latestEngine.tag }}'))
+  // the archive of the command line is before the panel that opens on a click
+  const cli = template.indexOf('data-test="cli"')
+  const panel = template.indexOf('v-if="showOffline"')
+  assert.ok(cli > 0 && panel > cli)
+  assert.ok(!template.slice(panel).includes('cliOnlyHeading'))
+  const home = fs.readFileSync(path.join(siteRoot, '.vitepress/theme/components/HomePage.vue'), 'utf8')
+  assert.ok(home.includes('{{ t.desktopName }} {{ latestRelease.tag }}'))
+  assert.ok(home.includes('{{ t.engineName }} {{ latestEngine.tag }}'))
+})
+
 test('documentation has 100% file parity across EN, PT-BR, and ES', () => {
   const en = walkMarkdown(path.join(siteRoot, 'docs'))
   const pt = walkMarkdown(path.join(siteRoot, 'pt', 'docs'))
   const es = walkMarkdown(path.join(siteRoot, 'es', 'docs'))
 
-  assert.equal(en.length, 14)
+  assert.equal(en.length, 15)
   assert.deepEqual(pt, en)
   assert.deepEqual(es, en)
+})
+
+test('every versioned command of a page names the release of the fixture', () => {
+  // the two versions the pages are written for; a page that names another is stale
+  const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'release-fixture.json'), 'utf8'))
+  const { engine, desktop } = fixture
+  assert.match(engine, /^\d+\.\d+\.\d+$/)
+  assert.match(desktop, /^\d+\.\d+\.\d+$/)
+  // what a page names of a release, and whose version it is
+  const kinds = [
+    [/aildb-installer-(\d+\.\d+\.\d+)-/g, desktop],
+    [/aildb-payload-(\d+\.\d+\.\d+)-/g, desktop],
+    [/\baildb-(\d+\.\d+\.\d+)-(?:x86_64|aarch64)-/g, engine],
+    [/nighttware\/aildb", tag = "v(\d+\.\d+\.\d+)"/g, engine],
+    [/localhost\/aildb(?:-cuda)?:(\d+\.\d+\.\d+)/g, engine],
+  ]
+  const found = {}
+  for (const locale of ['docs', 'pt/docs', 'es/docs']) {
+    const root = path.join(siteRoot, ...locale.split('/'))
+    found[locale] = []
+    for (const file of walkMarkdown(root)) {
+      const text = fs.readFileSync(path.join(root, file), 'utf8')
+      for (const [re, version] of kinds) {
+        for (const m of text.matchAll(re)) {
+          assert.equal(m[1], version, `${locale}/${file}: ${m[0]}`)
+          found[locale].push(`${file}: ${m[0]}`)
+        }
+      }
+    }
+    // the installation page has the archive of the engine and a payload, the
+    // library page the tag, the containers page the image
+    assert.ok(found[locale].length >= 6, `${locale}: ${found[locale].length} versioned names`)
+  }
+  // and the three languages name the same things in the same pages
+  assert.deepEqual(found['pt/docs'], found.docs)
+  assert.deepEqual(found['es/docs'], found.docs)
+})
+
+test('a search that is shown with its result asks for what the result has', () => {
+  // `aildb search` prints the text of a passage only with --data: a page that
+  // shows a record with `data` after a command without it shows what the
+  // command does not print
+  const shown = /```(?:bash|sh)\n((?:(?!```)[\s\S])*?aildb search(?:(?!```)[\s\S])*?)```\s*(?:(?!```|^#)[^\n]*\n)*?```json\n([^\n]+)\n/gm
+  const counts = {}
+  for (const locale of ['docs', 'pt/docs', 'es/docs']) {
+    const root = path.join(siteRoot, ...locale.split('/'))
+    counts[locale] = 0
+    for (const file of walkMarkdown(root)) {
+      const text = fs.readFileSync(path.join(root, file), 'utf8')
+      for (const m of text.matchAll(shown)) {
+        const [, command, line] = m
+        const record = JSON.parse(line)
+        const keys = ['rank', 'score', 'name', 'fields']
+        if (/(^|\s)--data(\s|$)/.test(command)) keys.push('data')
+        assert.deepEqual(Object.keys(record), keys, `${locale}/${file}: ${command.trim().split('\n')[0]}`)
+        counts[locale] += 1
+      }
+    }
+  }
+  // the quickstart and the guide from a model to an answer, in each language
+  assert.ok(counts.docs >= 2, `${counts.docs} searches with a result`)
+  assert.equal(counts['pt/docs'], counts.docs)
+  assert.equal(counts['es/docs'], counts.docs)
+})
+
+test('the figures of a run are the same in the three languages', () => {
+  // a figure is copied from a report of the engine into the English page and
+  // from there into the other two: a table that was changed in one language
+  // alone has other numbers than the same table of another
+  const figures = (locale, file) => {
+    const text = fs.readFileSync(path.join(siteRoot, ...locale.split('/'), file), 'utf8')
+    return text
+      .split('\n')
+      .filter((line) => line.startsWith('|'))
+      .map((line) => (line.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(',', '.')).join(' '))
+  }
+  let rows = 0
+  // the pages whose tables are figures of a run and nothing else
+  for (const file of ['guides/model-to-answer.md']) {
+    const en = figures('docs', file)
+    assert.deepEqual(figures('pt/docs', file), en, `pt/docs/${file}`)
+    assert.deepEqual(figures('es/docs', file), en, `es/docs/${file}`)
+    rows += en.filter((row) => row !== '').length
+  }
+  assert.ok(rows >= 3, `${rows} rows with figures`)
 })
 
 test('the site is served from the root of its domain', async () => {

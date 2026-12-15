@@ -60,6 +60,7 @@ function sidebarEn() {
       items: [
         { text: 'MCP Server Integration', link: '/docs/guides/mcp-integration' },
         { text: 'Embeddings & GPU', link: '/docs/guides/embeddings-gpu' },
+        { text: 'From a Model to a Cited Answer', link: '/docs/guides/model-to-answer' },
         { text: 'Docker & Podman', link: '/docs/guides/containers' },
       ],
     },
@@ -104,6 +105,7 @@ function sidebarPt() {
       items: [
         { text: 'Servidor MCP', link: '/pt/docs/guides/mcp-integration' },
         { text: 'Embeddings e GPU', link: '/pt/docs/guides/embeddings-gpu' },
+        { text: 'Do modelo à resposta com fonte', link: '/pt/docs/guides/model-to-answer' },
         { text: 'Docker e Podman', link: '/pt/docs/guides/containers' },
       ],
     },
@@ -148,6 +150,7 @@ function sidebarEs() {
       items: [
         { text: 'Integración del Servidor MCP', link: '/es/docs/guides/mcp-integration' },
         { text: 'Embeddings y GPU', link: '/es/docs/guides/embeddings-gpu' },
+        { text: 'Del modelo a la respuesta con fuente', link: '/es/docs/guides/model-to-answer' },
         { text: 'Docker y Podman', link: '/es/docs/guides/containers' },
       ],
     },

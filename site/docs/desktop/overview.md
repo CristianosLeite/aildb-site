@@ -42,8 +42,9 @@ While an indexing or build job is running, buttons that launch conflicting work 
 
 - All **pinned** targets plus the **12 most recently opened** unpinned targets.
 - The active target path and UI theme (`light: true | false`).
-- An optional default `model` entry (`path`, `document_prefix`, `query_prefix`) written by `aildb-installer` when it downloads `nomic-embed-text-v1.5.Q4_K_M.gguf`.
-  - For a directory without an index yet, the **Index** view pre-fills its inputs from `gui.json`'s `model` (if the model file still exists on disk).
+- An optional default `model` entry (`file`, `document_prefix`, `query_prefix`, and where the installer wrote them `name` and `card`) written by `aildb-installer` for the model it fetched or was given.
+- Since 0.1.2, `last`, the model and prefixes of the directory indexed last, and `device`, the device chosen in **Index**.
+  - For a directory without an index yet, the **Index** view pre-fills its inputs from `model` (if the model file still exists on disk) and otherwise from `last`, and says which of the two it is.
   - For a directory that already has a `.aildb` index, the **Index** view displays the configuration stored inside that index instead.
 
 Updates to `gui.json` are written atomically via a sibling temporary file. If the file is missing or corrupt, `aildb-desktop` safely treats the launch as a first run.

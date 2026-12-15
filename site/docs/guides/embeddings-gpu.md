@@ -4,10 +4,17 @@ aildb compiles `llama.cpp` from source and links it directly into the executable
 
 ## Choosing a GGUF model
 
-Any GGUF embedding model supported by `llama.cpp` works. By default, `aildb-installer` offers **`nomic-embed-text-v1.5.Q4_K_M.gguf`** (84,106,624 bytes, 768 dimensions, Apache-2.0, verified against SHA-256 `d4e388894e09cf3816e8b0896d81d265b55e7a9fff9ab03fe8bf4ef5e11295ac`).
+Any GGUF embedding model supported by `llama.cpp` works. Since aildb-desktop 0.1.2, `aildb-installer` offers a model by the device that computes:
+
+| Installed variant | Model | File | Size | Dimensions | Document prefix | Query prefix |
+|---|---|---|---|---|---|---|
+| `cpu` | nomic-embed-text v1.5, 4-bit | `nomic-embed-text-v1.5.Q4_K_M.gguf` | 84,106,624 bytes | 768 | `search_document: ` | `search_query: ` |
+| `vulkan`, `cuda`, `metal` | Qwen3-Embedding-0.6B, 8-bit | `Qwen3-Embedding-0.6B-Q8_0.gguf` | 639,150,592 bytes | 1024 | none | `Instruct: Given a web search query, retrieve relevant passages that answer the query` then, on its own line, `Query:` |
+
+Both are Apache-2.0 and are verified by SHA-256 (`d4e388894e09cf3816e8b0896d81d265b55e7a9fff9ab03fe8bf4ef5e11295ac` and `06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439`). In the engine's evaluation on Portuguese questions phrased in other words than the text, Qwen3-Embedding found 7 of 24 at the first place and 19 within ten where nomic-embed-text found 3 and 12, and a query took it 151.7 ms on the processor against 17.1 ms (`docs/evaluation.md` of aildb, 2026-12-15) — which is why it is offered where a graphics card computes.
 
 - **Model identity**: aildb tracks a model by the **SHA-256 hash of its bytes**, not its filename. Moving a model to a different folder does not trigger re-indexing.
-- **Document & query prefixes**: Many embedding models expect task prefixes (for `nomic-embed-text`: `search_document: ` and `search_query: `). aildb adds no implicit prefix — supply them with `--document-prefix` and `--query-prefix` once when creating the index.
+- **Document & query prefixes**: Many embedding models expect task prefixes (see the table above). aildb adds no implicit prefix — supply them with `--document-prefix` and `--query-prefix` once when creating the index.
 - **Context length & batching**: Texts longer than the model's context window are truncated at the start. Consecutive texts are batched together (up to 32 texts fitting within one context window) for higher throughput.
 
 ## Standalone embeddings (`aildb embed`)

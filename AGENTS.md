@@ -27,9 +27,9 @@ Where things are:
 
 - `site/` is the site, of VitePress: `index.md`, `pt/index.md` and `es/index.md` are the first page in each language, and `docs/`, `pt/docs/` and `es/docs/` the documentation, the same files in each.
 - `site/.vitepress/config.mts` is the configuration: the address the site is served from, the languages, the menus and the script that takes a first visit to the language of its browser.
-- `site/.vitepress/theme/` draws what VitePress has not: `components/` (the first page, the downloads, the pictures of the window), `i18n/ui.ts` (the texts of those in each language) and `composables/` (the releases of aildb-desktop, asked of GitHub by the browser, with the list that is shown when it does not answer).
+- `site/.vitepress/theme/` draws what VitePress has not: `components/` (the first page, the downloads, the pictures of the window), `i18n/ui.ts` (the texts of those in each language) and `composables/` (the releases of aildb-desktop and those of aildb, asked of GitHub by the browser, each with the list that is shown when it does not answer, and the version of the engine that each release of the desktop installs).
 - `site/public/` is what is served as it is: the icon and the pictures of the window and of the installer.
-- `site/scripts/verify-site.mjs` is the tests.
+- `site/scripts/verify-site.mjs` is the tests, and `site/scripts/release-fixture.json` the version of the engine and that of the desktop that the pages are written for: a release changes it and the pages in one commit.
 
 ## Site
 

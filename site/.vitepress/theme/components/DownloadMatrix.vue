@@ -8,6 +8,7 @@ import {
   RELEASES_PAGE,
   ENGINE_RELEASES_PAGE,
   formatBytes,
+  engineOfDesktop,
 } from '../composables/useReleases'
 import { UI_STRINGS, getLocaleKey } from '../i18n/ui'
 import BrandIcon from './BrandIcon.vue'
@@ -22,10 +23,19 @@ const t = computed(() => UI_STRINGS[getLocaleKey(lang.value)])
 const {
   releases,
   latestRelease,
+  latestEngine,
   selectedRelease,
   selectedTag,
   detectedPlatform,
+  activePlatformId,
 } = useReleases()
+
+// The engine that the installers of the release that is selected install.
+const bundledEngine = computed(() => engineOfDesktop(selectedRelease.value.version))
+// The archive of the command line alone for the platform that is detected or chosen.
+const cliArchive = computed(
+  () => latestEngine.value.archives[activePlatformId.value] || latestEngine.value.archives['linux-x86_64'],
+)
 
 const showOffline = ref(false)
 const copiedVerify = ref<string | null>(null)
@@ -70,7 +80,7 @@ async function copyVerify(platformId: string, filename: string) {
           class="dl-select aildb-mono"
         >
           <option v-for="rel in releases" :key="rel.tag" :value="rel.tag">
-            {{ rel.tag }}{{ rel.tag === latestRelease.tag ? ` (${t.latestTag})` : '' }}
+            {{ t.desktopName }} {{ rel.tag }}{{ rel.tag === latestRelease.tag ? ` (${t.latestTag})` : '' }}
           </option>
         </select>
       </div>
@@ -85,6 +95,14 @@ async function copyVerify(platformId: string, filename: string) {
         <BrandIcon name="external" :size="14" />
       </a>
     </div>
+
+    <p class="dl-versions" data-test="versions">
+      <span class="aildb-mono">{{ t.desktopName }} {{ selectedRelease.tag }}</span>
+      <template v-if="bundledEngine">
+        <span>{{ t.installsEngine }}</span>
+        <span class="aildb-mono">{{ t.engineName }} v{{ bundledEngine }}</span>
+      </template>
+    </p>
 
     <div class="dl-grid">
       <div
@@ -156,6 +174,30 @@ async function copyVerify(platformId: string, filename: string) {
 
     <p class="dl-cuda-note">{{ t.cudaNote }}</p>
 
+    <div class="dl-cli" data-test="cli">
+      <div class="dl-cli-text">
+        <h4>{{ t.cliOnlyHeading }}</h4>
+        <p>{{ t.cliOnlyDesc }}</p>
+        <div class="dl-meta aildb-mono">
+          <span class="dl-filename" :title="cliArchive.name">{{ cliArchive.name }}</span>
+          <span class="dl-size">{{ formatBytes(cliArchive.size) }}</span>
+        </div>
+      </div>
+      <div class="dl-cli-links">
+        <a :href="cliArchive.url" class="aildb-btn aildb-btn-secondary aildb-btn-sm">
+          <BrandIcon name="terminal" :size="14" />
+          <span>{{ t.engineName }} {{ latestEngine.tag }}</span>
+        </a>
+        <a :href="cliArchive.sha256Url" class="dl-sha-link aildb-mono" target="_blank" rel="noopener noreferrer">
+          {{ t.sha256Label }}
+        </a>
+        <a :href="latestEngine.htmlUrl || ENGINE_RELEASES_PAGE" target="_blank" rel="noopener noreferrer" class="dl-ext-link">
+          <span>{{ t.cliOnlyLink }}</span>
+          <BrandIcon name="external" :size="13" />
+        </a>
+      </div>
+    </div>
+
     <div class="dl-extra">
       <button
         type="button"
@@ -192,21 +234,6 @@ async function copyVerify(platformId: string, filename: string) {
               </div>
             </div>
           </div>
-        </div>
-
-        <div class="dl-extra-block">
-          <h4>{{ t.cliOnlyHeading }}</h4>
-          <p>{{ t.cliOnlyDesc }}</p>
-          <a
-            :href="ENGINE_RELEASES_PAGE"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="aildb-btn aildb-btn-secondary aildb-btn-sm"
-          >
-            <BrandIcon name="terminal" :size="14" />
-            <span>{{ t.cliOnlyLink }}</span>
-            <BrandIcon name="external" :size="13" />
-          </a>
         </div>
       </div>
     </div>
@@ -414,6 +441,47 @@ async function copyVerify(platformId: string, filename: string) {
   margin: 14px 0 0 !important;
   font-size: 0.82rem;
   color: var(--aildb-text-muted);
+}
+
+.dl-versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+  margin: 0 0 14px !important;
+  font-size: 0.86rem;
+  color: var(--aildb-text-muted);
+}
+
+.dl-cli {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--aildb-border);
+  border-radius: 12px;
+  background: var(--aildb-surface);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dl-cli h4 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+}
+
+.dl-cli p {
+  margin: 0 0 8px !important;
+  font-size: 0.85rem;
+  color: var(--aildb-text-muted);
+}
+
+.dl-cli-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
 }
 
 .dl-extra {

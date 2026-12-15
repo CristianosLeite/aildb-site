@@ -21,9 +21,6 @@ What is left to do. What is done is in [BACKLOG.md](BACKLOG.md).
 
 - [ ] Check versioned install commands and rendered release links
   against a release fixture in English, Portuguese and Spanish.
-- [ ] Add a GGUF-to-MCP walkthrough covering query prefixes,
-  ranking scores, source citations and answer generation by the
-  client or an external model.
 - [ ] The model by the device, when the installer offers it so:
   Qwen3-Embedding-0.6B with a graphics card and nomic-embed-text
   v1.5 with the processor alone, with the prefixes of each, in the

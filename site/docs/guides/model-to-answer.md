@@ -70,14 +70,14 @@ A name in brackets says where a statement was taken from, not that the passage s
 
 ## 5. Or generate with a model of your own
 
-The same passages can be given to any model that generates text. The engine's repository has this as an example: `make answer MODEL=… GENERATOR=… LLAMA=…` indexes 24 technical notes in Portuguese, searches them for seven questions, three of which no note answers, gives the four nearest passages to `llama-completion` of llama.cpp, and checks that each answer names the right passage or says it does not know.
+The same passages can be given to any model that generates text. The engine's repository has this as an example: `make answer MODEL=… GENERATOR=… LLAMA=…` indexes 24 technical notes in Portuguese, searches them for seven questions, three of which no note answers, gives the four nearest passages to `llama-completion` of llama.cpp, and checks that each answer names the right passage or, where the generator has no evidence, is "I do not know" and nothing else, as its instructions ask.
 
 With Qwen3-4B (4-bit) as the generator on the processor, on an Intel Core i7-12700H with an NVIDIA GeForce RTX 3050 Laptop GPU of 4 GB (`docs/evaluation.md` of aildb, 2026-12-15):
 
-| Embedding model | The search found the passage of | Answers as expected | A search | A generation |
+| Embedding model | The search found the passage of | Answers that followed the instructions | A search | A generation |
 |---|---|---|---|---|
-| nomic-embed-text, 4-bit, processor | 2 of 4 | 7 of 7 | 15.1 ms | 29.1 s |
-| nomic-embed-text, 4-bit, processor, generator told not to think first | 2 of 4 | 6 of 7 | 15.6 ms | 11.3 s |
-| Qwen3-Embedding, 8-bit, graphics card | 4 of 4 | 7 of 7 | 48.4 ms | 24.1 s |
+| nomic-embed-text, 4-bit, processor | 2 of 4 | 3 of 7 | 16.0 ms | 33.7 s |
+| nomic-embed-text, 4-bit, processor, generator told not to think first | 2 of 4 | 6 of 7 | 14.4 ms | 12.2 s |
+| Qwen3-Embedding, 8-bit, graphics card | 4 of 4 | 4 of 7 | 48.6 ms | 24.7 s |
 
-Retrieval takes milliseconds and generation takes seconds. Every question whose passage the search found was answered with the name of that passage, and the three that nothing answers got "I do not know" in every run. What the search does not find, no generator answers: at best it says so, and in one run it answered from an unrelated passage and cited it.
+Retrieval takes milliseconds and generation takes seconds. The two columns measure different things. The first is the search: whether the passage that answers was among the four given to the generator. The second is the generator: whether it did what it was told. Every question whose passage the search found was answered with the name of that passage, in every run. Where it had no evidence, the generator never gave a fact of its own but once; yet the one that thinks first mostly wrote "I do not know" followed by a sentence on why, which its instructions do not ask for and the check does not read, so those answers count against it: that is all that the 3 of 7 and the 4 of 7 lack. What the search does not find, no generator answers: at best it says so, and in one run it answered from an unrelated passage and cited it.

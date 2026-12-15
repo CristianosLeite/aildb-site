@@ -310,6 +310,28 @@ test('a search that is shown with its result asks for what the result has', () =
   assert.equal(counts['es/docs'], counts.docs)
 })
 
+test('the figures of a run are the same in the three languages', () => {
+  // a figure is copied from a report of the engine into the English page and
+  // from there into the other two: a table that was changed in one language
+  // alone has other numbers than the same table of another
+  const figures = (locale, file) => {
+    const text = fs.readFileSync(path.join(siteRoot, ...locale.split('/'), file), 'utf8')
+    return text
+      .split('\n')
+      .filter((line) => line.startsWith('|'))
+      .map((line) => (line.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(',', '.')).join(' '))
+  }
+  let rows = 0
+  // the pages whose tables are figures of a run and nothing else
+  for (const file of ['guides/model-to-answer.md']) {
+    const en = figures('docs', file)
+    assert.deepEqual(figures('pt/docs', file), en, `pt/docs/${file}`)
+    assert.deepEqual(figures('es/docs', file), en, `es/docs/${file}`)
+    rows += en.filter((row) => row !== '').length
+  }
+  assert.ok(rows >= 3, `${rows} rows with figures`)
+})
+
 test('the site is served from the root of its domain', async () => {
   const { default: config } = await import('../.vitepress/config.mts')
   assert.equal(config.base, '/')

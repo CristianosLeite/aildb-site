@@ -135,9 +135,11 @@
   border-radius: 10px;
 }
 
+/* A table wider than the column of the page is scrolled sideways, as the
+   default theme has it: `overflow: hidden` would cut its last columns away. */
 .vp-doc table {
   border-radius: 10px;
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .vp-doc :not(pre) > code {

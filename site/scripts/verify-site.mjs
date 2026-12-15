@@ -332,6 +332,27 @@ test('the figures of a run are the same in the three languages', () => {
   assert.ok(rows >= 3, `${rows} rows with figures`)
 })
 
+test('a table wider than the page is scrolled and not cut', () => {
+  // the default theme draws a table as a block that scrolls sideways; a rule
+  // of this theme that hides its overflow cuts the last columns of a wide
+  // table away, with no way to reach them
+  const css = fs.readFileSync(path.join(siteRoot, '.vitepress/theme/style.css'), 'utf8')
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selector]) =>
+    selector
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split(',')
+      .some((one) => one.trim() === '.vp-doc table'),
+  )
+  assert.ok(rules.length > 0, 'style.css has no rule for .vp-doc table')
+  for (const [, , body] of rules) {
+    assert.doesNotMatch(body, /overflow(-x)?\s*:\s*(hidden|clip)/)
+  }
+  assert.ok(
+    rules.some(([, , body]) => /overflow-x\s*:\s*auto/.test(body)),
+    'the rule for .vp-doc table does not scroll sideways',
+  )
+})
+
 test('the site is served from the root of its domain', async () => {
   const { default: config } = await import('../.vitepress/config.mts')
   assert.equal(config.base, '/')

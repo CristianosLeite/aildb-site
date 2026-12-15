@@ -247,6 +247,42 @@ test('documentation has 100% file parity across EN, PT-BR, and ES', () => {
   assert.deepEqual(es, en)
 })
 
+test('every versioned command of a page names the release of the fixture', () => {
+  // the two versions the pages are written for; a page that names another is stale
+  const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'release-fixture.json'), 'utf8'))
+  const { engine, desktop } = fixture
+  assert.match(engine, /^\d+\.\d+\.\d+$/)
+  assert.match(desktop, /^\d+\.\d+\.\d+$/)
+  // what a page names of a release, and whose version it is
+  const kinds = [
+    [/aildb-installer-(\d+\.\d+\.\d+)-/g, desktop],
+    [/aildb-payload-(\d+\.\d+\.\d+)-/g, desktop],
+    [/\baildb-(\d+\.\d+\.\d+)-(?:x86_64|aarch64)-/g, engine],
+    [/nighttware\/aildb", tag = "v(\d+\.\d+\.\d+)"/g, engine],
+    [/localhost\/aildb(?:-cuda)?:(\d+\.\d+\.\d+)/g, engine],
+  ]
+  const found = {}
+  for (const locale of ['docs', 'pt/docs', 'es/docs']) {
+    const root = path.join(siteRoot, ...locale.split('/'))
+    found[locale] = []
+    for (const file of walkMarkdown(root)) {
+      const text = fs.readFileSync(path.join(root, file), 'utf8')
+      for (const [re, version] of kinds) {
+        for (const m of text.matchAll(re)) {
+          assert.equal(m[1], version, `${locale}/${file}: ${m[0]}`)
+          found[locale].push(`${file}: ${m[0]}`)
+        }
+      }
+    }
+    // the installation page has the archive of the engine and a payload, the
+    // library page the tag, the containers page the image
+    assert.ok(found[locale].length >= 6, `${locale}: ${found[locale].length} versioned names`)
+  }
+  // and the three languages name the same things in the same pages
+  assert.deepEqual(found['pt/docs'], found.docs)
+  assert.deepEqual(found['es/docs'], found.docs)
+})
+
 test('the site is served from the root of its domain', async () => {
   const { default: config } = await import('../.vitepress/config.mts')
   assert.equal(config.base, '/')

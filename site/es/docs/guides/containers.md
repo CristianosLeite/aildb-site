@@ -87,7 +87,7 @@ Construye una imagen con CUDA usando la imagen base de desarrollo de NVIDIA:
 make image \
   FEATURES=llama,cuda \
   BASE=docker.io/nvidia/cuda:13.3.1-devel-rockylinux8 \
-  TAG=localhost/aildb-cuda:0.3.1
+  TAG=localhost/aildb-cuda:0.3.2
 ```
 
 Ejecuta con acceso GPU mediante NVIDIA Container Toolkit (`--gpus all` en Docker o `--device nvidia.com/gpu=all` en Podman):

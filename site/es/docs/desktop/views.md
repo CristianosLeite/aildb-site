@@ -20,6 +20,9 @@ El lienzo principal de búsqueda conversacional.
   - **Filters (`-f`)**: Uno o más filtros de metadatos (ej. `language=rust`, `path^=src/`).
   - **Recall (`-r`)**: Fracción opcional `(0, 1]` para índices agrupados.
   - **No refresh (`--stale`)**: Omite la comprobación del disco y consulta el `.aildb` actual al instante.
+  - **Least score**: Opcional (0.1.2). Cuando ningún resultado la alcanza, el turno lo dice, y **Show them anyway** lista los resultados por debajo de ella.
+- **Cuánto vale un resultado** (0.1.2): bajo el último turno, una línea nombra el modelo y explica la puntuación — una similitud dentro de un modelo y una colección, no una probabilidad. El turno avisa cuando el índice no se pudo actualizar porque otro proceso lo estaba escribiendo, y un resultado de un PDF con páginas no leídas dice cuáles. La vista previa une las líneas de prosa cortadas, desplaza el código, y tiene **Copy** (el pasaje bajo su archivo y rango de líneas o página) y **Open file**.
+- **Historial** (0.1.2): cada fuente guarda sus preguntas mientras la ventana está abierta; la lista sigue un resultado nuevo solo cuando estás al final; las opciones activas aparecen como etiquetas junto al campo, con un único **Clear**.
 - **Resultados y vista previa**: Cada consulta añade un turno con posición, puntuación, etiquetas de metadatos y extracto. Haz clic en cualquier tarjeta para abrir el contenido completo a la derecha.
 - **Re-ejecución rápida**: Tras cambiar opciones, enviar el compositor vacío vuelve a ejecutar la consulta anterior.
 
@@ -34,11 +37,13 @@ Configura y supervisa la indexación incremental de directorios.
 />
 
 - **Embedding Model**: Introduce o pulsa **Browse** para seleccionar un modelo GGUF, además de `Document prefix` y `Query prefix` (ej. `search_document: ` y `search_query: ` para `nomic-embed-text`).
+- **Computed on** (0.1.2): el dispositivo que calcula los embeddings, entre los que encuentra el motor (como los lista `aildb devices`), o el que elija llama.cpp.
+- **Una carpeta sin índice** (0.1.2) se abre en esta vista, ya rellenada con el modelo del instalador o el usado por última vez, con una línea que dice cuál y por qué.
 - **Chunking & Storage**:
   - `Lines per chunk` (por defecto `40`) y `Bytes per chunk` (por defecto `1500`).
   - **Keep text** (`--store`), **Groups** (`--groups`) y **8-bit integers** (`--int8`).
 - **Progreso en vivo y Stop reanudable**: Pulsa **Index directory** para seguir la barra de progreso y los contadores. Pulsar **Stop** detiene limpiamente antes del siguiente lote de 1,024 fragmentos; lo publicado permanece válido en `.aildb` y la siguiente ejecución continúa desde el resto.
-- **Resumen final**: Muestra archivos escaneados, añadidos, modificados, eliminados, sin cambios, fragmentos procesados, rebuild/compactación y tamaño en bytes.
+- **Resumen de la ejecución**: Al terminar, la vista dice en frases lo que se hizo (0.1.2): el día de la ejecución, los pasajes y archivos del índice y su tamaño, lo que era nuevo, cambió o desapareció, lo que calculó el modelo, y los PDF con páginas que no se leyeron.
 
 ## 3. Browser
 

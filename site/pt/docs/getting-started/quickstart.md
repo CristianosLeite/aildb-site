@@ -7,7 +7,7 @@ Vá do zero até a busca semântica local e integração MCP com agentes de IA e
 1. **Abra o `aildb-desktop`** pelo menu do sistema ou terminal. A janela abre diretamente na tela **Search**.
 2. **Abra uma pasta de projeto**: Clique em **Open folder** (ou cole o caminho de uma pasta existente diretamente no campo de busca e pressione Enter).
 3. **Indexe a pasta**: Vá até a aba **Index** na barra lateral esquerda.
-   - Se você baixou o modelo padrão pelo `aildb-installer`, o caminho do modelo e os prefixos (`search_document: ` / `search_query: `) já virão preenchidos.
+   - Se você baixou o modelo padrão pelo `aildb-installer`, o caminho do modelo e seus prefixos já virão preenchidos, e uma linha acima deles diz qual é o modelo (Qwen3-Embedding-0.6B com placa de vídeo, nomic-embed-text v1.5 só com o processador).
    - Caso contrário, clique em **Browse** para escolher qualquer modelo GGUF de embedding local.
    - Clique em **Index directory** e acompanhe o progresso em tempo real enquanto os arquivos são fragmentados e salvos em `SUA_PASTA/.aildb`.
 4. **Pesquise em linguagem natural**: Volte para **Search**, digite uma pergunta (por exemplo `"how does crash recovery work?"`) e pressione Enter.

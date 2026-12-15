@@ -4,10 +4,17 @@ O aildb compila o `llama.cpp` a partir do código-fonte e o embute diretamente n
 
 ## Escolhendo um modelo GGUF
 
-Qualquer modelo GGUF de embeddings suportado pelo `llama.cpp` funciona. Por padrão, o `aildb-installer` oferece o **`nomic-embed-text-v1.5.Q4_K_M.gguf`** (84.106.624 bytes, 768 dimensões, Apache-2.0, validado pelo SHA-256 `d4e388894e09cf3816e8b0896d81d265b55e7a9fff9ab03fe8bf4ef5e11295ac`).
+Qualquer modelo GGUF de embeddings suportado pelo `llama.cpp` funciona. Desde o aildb-desktop 0.1.2, o `aildb-installer` oferece um modelo conforme o dispositivo que calcula:
+
+| Variante instalada | Modelo | Arquivo | Tamanho | Dimensões | Prefixo de documento | Prefixo de consulta |
+|---|---|---|---|---|---|---|
+| `cpu` | nomic-embed-text v1.5, 4 bits | `nomic-embed-text-v1.5.Q4_K_M.gguf` | 84.106.624 bytes | 768 | `search_document: ` | `search_query: ` |
+| `vulkan`, `cuda`, `metal` | Qwen3-Embedding-0.6B, 8 bits | `Qwen3-Embedding-0.6B-Q8_0.gguf` | 639.150.592 bytes | 1024 | nenhum | `Instruct: Given a web search query, retrieve relevant passages that answer the query` e, em uma linha própria, `Query:` |
+
+Os dois são Apache-2.0 e validados por SHA-256 (`d4e388894e09cf3816e8b0896d81d265b55e7a9fff9ab03fe8bf4ef5e11295ac` e `06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439`). Na avaliação do motor com perguntas em português escritas com outras palavras que as do texto, o Qwen3-Embedding achou 7 de 24 na primeira posição e 19 entre as dez primeiras, contra 3 e 12 do nomic-embed-text, e uma consulta levou 153,8 ms no processador contra 16,9 ms (`docs/evaluation.md` do aildb, 2026-12-15) — por isso ele é oferecido onde uma placa de vídeo calcula.
 
 - **Identidade do modelo**: O aildb identifica modelos pelo **hash SHA-256 dos bytes**, não pelo nome do arquivo. Mover o modelo de pasta não dispara re-indexação.
-- **Prefixos de documento e consulta**: Muitos modelos exigem prefixos específicos (no `nomic-embed-text`: `search_document: ` e `search_query: `). O aildb não adiciona prefixos implícitos — passe-os com `--document-prefix` e `--query-prefix` na criação do índice.
+- **Prefixos de documento e consulta**: Muitos modelos exigem prefixos específicos (veja a tabela acima). O aildb não adiciona prefixos implícitos — passe-os com `--document-prefix` e `--query-prefix` na criação do índice.
 - **Janela de contexto e batching**: Textos acima do limite de tokens são truncados pelo início. Textos consecutivos são agrupados em lotes de até 32 itens dentro da janela do modelo para maior vazão.
 
 ## Embeddings avulsos (`aildb embed`)

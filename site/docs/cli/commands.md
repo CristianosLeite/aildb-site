@@ -56,8 +56,10 @@ One line per hit, ordered nearest-first (`rank` starts at `1`):
 ### `aildb index`
 
 ```json
-{"files":212,"records":1840,"added":2,"changed":1,"removed":0,"unchanged":209,"embedded":31,"passed_over":14,"rebuilt":false,"compacted":false,"git":true,"bytes":6120448}
+{"files":212,"records":1840,"added":2,"changed":1,"removed":0,"unchanged":209,"embedded":31,"passed_over":14,"rebuilt":false,"compacted":false,"git":true,"bytes":6120448,"partial":[{"path":"manuals/pump.pdf","pages":[2,17]}]}
 ```
+
+`partial` (aildb 0.3.2) lists the PDF files of the index of which pages could not be read, each with its `path` and the numbers of those `pages`; it is an empty list when every page was read.
 
 ### `aildb check`
 

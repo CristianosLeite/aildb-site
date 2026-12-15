@@ -24,7 +24,7 @@ Launch the downloaded installer to walk through five steps:
    - `cuda` on Linux/Windows with an NVIDIA GPU (downloaded on demand with SHA-256 verification and NVIDIA CUDA EULA prompt, or loaded offline via a local payload file)
    - `vulkan` for discrete non-NVIDIA GPUs (integrated GPUs are offered as an option while CPU remains default)
    - `cpu` everywhere else
-4. **Options**: Configure install directory, `PATH` integration, desktop shortcut, optional MCP registration for detected `claude` / `codex` CLIs, and the default embedding model (`nomic-embed-text-v1.5.Q4_K_M.gguf`, 84.1 MB, SHA-256 verified, Apache-2.0).
+4. **Options**: Configure install directory, `PATH` integration, desktop shortcut, optional MCP registration for detected `claude` / `codex` CLIs, and the embedding model that is fetched, which follows the variant: `Qwen3-Embedding-0.6B-Q8_0.gguf` (639,150,592 bytes) with a variant for a graphics card, `nomic-embed-text-v1.5.Q4_K_M.gguf` (84,106,624 bytes) with the processor alone; both SHA-256 verified and Apache-2.0. A file already on disk, or no model, can be chosen instead.
 5. **Install**: Unpacks the verified payload, confirms GPU execution via `aildb devices` (rolling back safely to CPU if a GPU build fails to start), optionally fetches the GGUF model with resume support, and launches `aildb-desktop`.
 
 <ThemeImage
@@ -56,7 +56,7 @@ For scripts, dotfiles, or CI runners, `aildb-installer` supports fully non-inter
 # Air-gapped CUDA installation using the offline payload archive
 ./aildb-installer --silent --accept-licences \
   --variant cuda \
-  --payload ./aildb-payload-0.1.1-x86_64-linux-cuda.tar.gz \
+  --payload ./aildb-payload-0.1.2-x86_64-linux-cuda.tar.gz \
   --no-model
 ```
 
@@ -70,7 +70,7 @@ Everything stays inside your user profile and is recorded in `installed.json` so
 | **Windows** | `%LOCALAPPDATA%\Programs\aildb` | `<data>\models` | Added to user `PATH`; Start Menu shortcut |
 | **macOS** | `~/Applications/aildb.app/Contents/MacOS` | `~/Library/Application Support/aildb/models` | Symlinks in `~/.local/bin`; app bundle in `~/Applications` |
 
-When the installer fetches `nomic-embed-text-v1.5.Q4_K_M.gguf`, it also records the model path and its recommended prefixes (`search_document: ` and `search_query: `) in `gui.json` so new directories in `aildb-desktop` work out of the box.
+When the installer fetches a model, it also records the model file, its prefixes, its name and whether it was chosen for a graphics card in `gui.json`, so new directories in `aildb-desktop` work out of the box and the Index view says which model it offers and why. With `--model FILE`, the prefixes are chosen by what the GGUF file says it is (`general.architecture`, `general.name`), not by its filename; see [Embeddings & GPU](/docs/guides/embeddings-gpu) for the prefixes of each model.
 
 ## Uninstalling
 
@@ -91,9 +91,9 @@ Only files and entries recorded in `installed.json` are removed; user indexes (`
 If you only need the `aildb` CLI and MCP server without the desktop UI (for example on a headless server), download the standalone archive from [`nighttware/aildb/releases`](https://github.com/nighttware/aildb/releases):
 
 ```bash
-sha256sum -c aildb-0.3.1-x86_64-linux.tar.gz.sha256
-tar -xzf aildb-0.3.1-x86_64-linux.tar.gz
-./aildb-0.3.1-x86_64-linux/aildb --version
+sha256sum -c aildb-0.3.2-x86_64-linux.tar.gz.sha256
+tar -xzf aildb-0.3.2-x86_64-linux.tar.gz
+./aildb-0.3.2-x86_64-linux/aildb --version
 ```
 
 ## Building from source

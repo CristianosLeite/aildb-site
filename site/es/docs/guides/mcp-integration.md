@@ -31,6 +31,7 @@ Versiones de protocolo MCP soportadas: `2025-06-18`, `2025-03-26` y `2024-11-05`
 | `limit` | `integer` | Límite de resultados (`1..=100`, por defecto `10`). |
 | `filters` | `string[]` | Filtros opcionales (`language=rust`, `path^=src/`, `start>=100`). |
 | `recall` | `number` | Fracción de recall opcional en `(0, 1]` para índices agrupados; exacto si se omite. |
+| `min_score` | `number` | Puntuación mínima opcional, como `--min-score` (aildb 0.3.2): solo resultados con al menos esa puntuación, que pueden ser ninguno. No vale para un índice `l2`. |
 
 ### Respuesta (`structuredContent` + texto)
 
@@ -52,6 +53,8 @@ Versiones de protocolo MCP soportadas: `2025-06-18`, `2025-03-26` y `2024-11-05`
   ]
 }
 ```
+
+Desde aildb 0.3.2, cuando un resultado viene de un PDF con páginas que no se pudieron leer, `structuredContent` también trae `partial`, con cada archivo en esa situación y los números de las páginas (`{"path":"manuals/pump.pdf","pages":[2,17]}`), y el texto lo avisa: una respuesta sacada de ese archivo puede no tener lo que dicen esas páginas.
 
 ## Conexión a clientes de IA
 

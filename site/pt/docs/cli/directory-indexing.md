@@ -36,7 +36,7 @@ aildb index DIRETORIO
 ### Saída JSON de resumo
 
 ```json
-{"files":212,"records":1840,"added":2,"changed":1,"removed":0,"unchanged":209,"embedded":31,"passed_over":14,"rebuilt":false,"compacted":false,"git":true,"bytes":6120448}
+{"files":212,"records":1840,"added":2,"changed":1,"removed":0,"unchanged":209,"embedded":31,"passed_over":14,"rebuilt":false,"compacted":false,"git":true,"bytes":6120448,"partial":[{"path":"manuals/pump.pdf","pages":[2,17]}]}
 ```
 
 ## Descoberta de arquivos, texto e PDFs
@@ -46,6 +46,7 @@ aildb index DIRETORIO
 - **Segurança**: Links simbólicos nunca são seguidos ou indexados. Nomes não UTF-8 são ignorados. Caminhos são normalizados com `/` em todos os sistemas.
 - **Texto UTF-8**: Qualquer arquivo de texto UTF-8 válido. Arquivos maiores que **1 MiB (1.048.576 bytes)** são lidos em streaming em blocos de 64 KiB, mantendo o consumo de memória limitado.
 - **Documentos PDF**: Arquivos `.pdf` começando com `%PDF-` têm o texto extraído página por página (`language="pdf"`, `start` e `end` com o número da página a partir de 1). Páginas ilegíveis ou apenas com imagens são ignoradas sem interromper o arquivo.
+- **PDFs parciais** (aildb 0.3.2): um PDF com uma página que não pôde ser lida aparece em `partial`, com os números das páginas deixadas de fora, em toda execução e na ferramenta MCP; as outras páginas são indexadas e pesquisadas.
 
 ## Regras de chunking e metadados
 
@@ -77,3 +78,4 @@ aildb search DIRETORIO --text "where is the file lock acquired?" -k 5 --data
 - Atualiza automaticamente o índice antes da busca para incluir alterações ainda não commitadas.
 - Use `--stale` para pular a atualização e consultar o `.aildb` atual imediatamente (útil se outro processo detiver `.aildb.lock` ou em volumes somente leitura).
 - Combine livremente com [filtros de metadados](/pt/docs/cli/custom-indexes#filtros-de-metadados--f), `-r / --recall`, `-p / --probes`, `--device` ou `--threads`.
+- `--min-score PONTUAÇÃO` (aildb 0.3.2) imprime apenas os registros com pelo menos essa pontuação, para índices de cosseno ou produto interno. É opcional e não tem valor padrão: a pontuação é uma similaridade que compara resultados de um mesmo modelo e de uma mesma coleção, não uma probabilidade, e a avaliação do motor não encontrou um limiar que separe uma pergunta sem resposta de uma com resposta.

@@ -19,12 +19,12 @@ What is left to do. What is done is in [BACKLOG.md](BACKLOG.md).
 
 ## Release and retrieval documentation
 
-- [ ] Check versioned install commands and rendered release links
-  against a release fixture in English, Portuguese and Spanish.
-- [ ] The model by the device, when the installer offers it so:
-  Qwen3-Embedding-0.6B with a graphics card and nomic-embed-text
-  v1.5 with the processor alone, with the prefixes of each, in the
-  pages that name nomic-embed-text alone (quickstart, installation,
-  directory indexing, the desktop pages, containers, embeddings and
-  GPU, and `ui.ts`) in the three languages. It waits for
-  aildb-desktop and for the engine (`docs/TODO.md` of each).
+- [ ] The lists that are shown when GitHub does not answer
+  (`releases-core.mjs`) have aildb-desktop 0.1.1 and aildb 0.3.1:
+  an entry for 0.1.2 and one for 0.3.2 need the bytes of the files
+  of each release, which is not published yet. The pages name those
+  two versions since 2026-12-15, so the branch that has them is
+  merged after both releases.
+- [ ] `ENGINE_OF_DESKTOP` of `releases-core.mjs` is given a line for
+  each release of aildb-desktop, by the tag of aildb that its
+  `Cargo.toml` names: no release says which engine it installs.

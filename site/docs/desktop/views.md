@@ -20,6 +20,9 @@ The primary conversational search canvas.
   - **Filters (`-f`)**: One or more metadata filter expressions (e.g. `language=rust`, `path^=src/`).
   - **Recall (`-r`)**: Optional recall share `(0, 1]` for grouped indexes.
   - **No refresh (`--stale`)**: Skip filesystem checks and search the existing `.aildb` immediately.
+  - **Least score**: Optional (0.1.2). When no result reaches it the turn says so, and **Show them anyway** lists the ranked results below it.
+- **What a result is worth** (0.1.2): under the last turn, a line names the model and explains the score — a similarity within one model and one collection, not a probability. A turn says when the index could not be refreshed because another writer held it, and a result from a PDF file with unread pages says which pages. The preview joins wrapped prose lines, scrolls code, and has **Copy** (the passage under its file and line or page range) and **Open file**.
+- **History** (0.1.2): each source keeps its own questions while the window is open; the feed follows a new result only when you are at its end; active options show as chips beside the composer with one **Clear**.
 - **Interactive results & preview**: Each query appends a turn to the feed with rank, score badge, metadata pills, and a two-line text snippet. Click any card to open or update the right-hand preview pane with the full record text.
 - **Re-run with updated options**: Submit an empty composer after modifying options to re-run your last query.
 
@@ -34,11 +37,13 @@ Configure and run incremental directory indexing.
 />
 
 - **Embedding Model**: Enter or **Browse** for a GGUF model file, plus optional `Document prefix` and `Query prefix` (e.g. `search_document: ` and `search_query: ` for `nomic-embed-text`).
+- **Computed on** (0.1.2): the device that embeds, among those the engine finds (as `aildb devices` lists them), or the one llama.cpp chooses.
+- **A directory without an index** (0.1.2) opens on this view, pre-filled with the installer's model or the one used last, with a line saying which and why.
 - **Chunking & Storage**:
   - `Lines per chunk` (default `40`) and `Bytes per chunk` (default `1500`).
   - **Keep text** (`--store`), **Groups** (`--groups`), and **8-bit integers** (`--int8`).
 - **Live progress & resumable Stop**: Click **Index directory** to embed files with a live progress bar and file/chunk counters. Clicking **Stop** halts cleanly before the next 1,024-chunk batch; everything already published remains valid in `.aildb`, and the next run resumes from the remaining files.
-- **Run summary**: Once complete, a stats grid displays files scanned, added, changed, removed, unchanged, chunks embedded, whether the index was rebuilt or compacted, and final byte size.
+- **Run summary**: Once complete, the view says in sentences what the run did (0.1.2): the day of the run, the passages and files of the index and its size, what was new, changed and gone, what the model embedded, and the PDF files some of whose pages were not read.
 
 ## 3. Browser
 

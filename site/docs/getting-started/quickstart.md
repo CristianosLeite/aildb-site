@@ -7,7 +7,7 @@ Go from zero to local semantic search and MCP agent integration in five minutes.
 1. **Launch `aildb-desktop`** from your application menu or terminal. It opens directly on the **Search** canvas.
 2. **Open a project folder**: Click **Open folder** (or paste an existing folder path directly into the composer and press Enter).
 3. **Index the folder**: Switch to the **Index** tab in the left sidebar.
-   - If you let `aildb-installer` download the default GGUF model, the model path and prefixes (`search_document: ` / `search_query: `) are already filled in.
+   - If you let `aildb-installer` download the default GGUF model, the model path and its prefixes are already filled in, and a line above them says which model it is (Qwen3-Embedding-0.6B with a graphics card, nomic-embed-text v1.5 with the processor alone).
    - Otherwise, click **Browse** to select any local GGUF embedding model.
    - Click **Index directory** and watch live progress as files are chunked and embedded into `YOUR_FOLDER/.aildb`.
 4. **Search in plain words**: Return to **Search**, type a question (for example `"how does crash recovery work?"`), and press Enter.

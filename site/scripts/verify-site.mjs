@@ -353,6 +353,29 @@ test('a table wider than the page is scrolled and not cut', () => {
   )
 })
 
+test('a scrollbar that is held is of the accent', () => {
+  // every scrollbar of the site is drawn by the rules of `::-webkit-scrollbar`
+  // of the theme: its thumb under the pointer, and while it is dragged, has
+  // the accent of the theme in use, light or dark
+  const css = fs.readFileSync(path.join(siteRoot, '.vitepress/theme/style.css'), 'utf8')
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
+    selectors: selector
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split(',')
+      .map((one) => one.trim()),
+    body,
+  }))
+  for (const state of ['hover', 'active']) {
+    const held = rules.filter((rule) =>
+      rule.selectors.includes(`::-webkit-scrollbar-thumb:${state}`),
+    )
+    assert.ok(held.length > 0, `no rule for a thumb in the state ${state}`)
+    for (const rule of held) {
+      assert.match(rule.body, /background\s*:\s*var\(--aildb-accent\)\s*;/)
+    }
+  }
+})
+
 test('the site is served from the root of its domain', async () => {
   const { default: config } = await import('../.vitepress/config.mts')
   assert.equal(config.base, '/')

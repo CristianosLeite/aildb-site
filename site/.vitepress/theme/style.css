@@ -269,7 +269,9 @@
   font-family: var(--vp-font-family-mono);
 }
 
-/* Subtle scrollbars matching theme::subtle_scrollable */
+/* Subtle scrollbars, as theme::subtle_scrollable of aildb-desktop draws them
+   at rest; one that the pointer is over or drags is of the accent, so that
+   it is seen which of the scrollbars of a page is held. */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -281,6 +283,7 @@
   background: var(--aildb-border);
   border-radius: 999px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: var(--aildb-border-strong);
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: var(--aildb-accent);
 }

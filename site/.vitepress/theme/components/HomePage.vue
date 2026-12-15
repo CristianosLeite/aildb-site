@@ -17,6 +17,7 @@ const t = computed(() => UI_STRINGS[getLocaleKey(lang.value)])
 
 const {
   latestRelease,
+  latestEngine,
   detectedPlatform,
   siblingPlatform,
   activePlatformId,
@@ -47,7 +48,9 @@ const altMeta = computed(() =>
         <div class="hero-center">
           <div class="aildb-pill aildb-pill-accent hero-badge">
             <BrandIcon name="brand" :size="15" />
-            <span class="aildb-mono">{{ latestRelease.tag }}</span>
+            <span class="aildb-mono">{{ t.desktopName }} {{ latestRelease.tag }}</span>
+            <span>·</span>
+            <span class="aildb-mono">{{ t.engineName }} {{ latestEngine.tag }}</span>
             <span>·</span>
             <span>{{ t.badge }}</span>
           </div>
@@ -64,13 +67,13 @@ const altMeta = computed(() =>
               <BrandIcon name="download" :size="18" />
               <span>{{ t.downloadFor }} {{ activeMeta.shortLabel }}</span>
               <span class="hero-cta-meta aildb-mono">
-                {{ latestRelease.tag }} · {{ formatBytes(primaryAsset.size) }}
+                {{ t.desktopName }} {{ latestRelease.tag }} · {{ formatBytes(primaryAsset.size) }}
               </span>
             </a>
             <a v-else href="#downloads" class="aildb-btn aildb-btn-accent hero-cta">
               <BrandIcon name="download" :size="18" />
               <span>{{ t.downloadGeneric }}</span>
-              <span class="hero-cta-meta aildb-mono">{{ latestRelease.tag }}</span>
+              <span class="hero-cta-meta aildb-mono">{{ t.desktopName }} {{ latestRelease.tag }}</span>
             </a>
 
             <a :href="withBase(t.docsPath)" class="aildb-btn aildb-btn-secondary hero-cta">

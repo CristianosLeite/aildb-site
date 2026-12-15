@@ -6,6 +6,10 @@ import {
   PLATFORM_ORDER,
   PLATFORM_META,
   FALLBACK_RELEASES,
+  FALLBACK_ENGINE_RELEASES,
+  ENGINE_RELEASES_API,
+  engineReleases as parseEngineReleases,
+  engineOfDesktop,
   detectPlatformFromEnv,
   parseRelease,
   formatBytes,
@@ -17,10 +21,14 @@ export {
   PLATFORM_ORDER,
   PLATFORM_META,
   formatBytes,
+  engineOfDesktop,
 }
 
 const CACHE_KEY = 'aildb-releases-v1'
+const ENGINE_CACHE_KEY = 'aildb-engine-releases-v1'
 const CACHE_TTL_MS = 10 * 60 * 1000
+
+const engineReleases = ref(FALLBACK_ENGINE_RELEASES)
 
 const releases = ref(FALLBACK_RELEASES)
 const selectedTag = ref(FALLBACK_RELEASES[0].tag)
@@ -121,16 +129,53 @@ async function loadGitHubReleases() {
   }
 }
 
+// The releases of the engine, asked of GitHub as those of the desktop are:
+// the list that is baked in stays when it does not answer.
+async function loadEngineReleases() {
+  if (typeof window === 'undefined') return
+  try {
+    const cached = window.sessionStorage.getItem(ENGINE_CACHE_KEY)
+    if (cached) {
+      const parsed = JSON.parse(cached)
+      if (parsed && Date.now() - parsed.ts < CACHE_TTL_MS && Array.isArray(parsed.data) && parsed.data.length > 0) {
+        engineReleases.value = parsed.data
+        return
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  try {
+    const resp = await fetch(ENGINE_RELEASES_API, {
+      headers: { Accept: 'application/vnd.github+json' },
+    })
+    if (!resp.ok) return
+    const list = parseEngineReleases(await resp.json())
+    if (list.length > 0) {
+      engineReleases.value = list
+      try {
+        window.sessionStorage.setItem(ENGINE_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: list }))
+      } catch {
+        // Ignore quota errors
+      }
+    }
+  } catch {
+    // Keep baked-in fallback releases
+  }
+}
+
 export function useReleases() {
   onMounted(() => {
     if (!initialized) {
       initialized = true
       runDetection()
       loadGitHubReleases()
+      loadEngineReleases()
     }
   })
 
   const latestRelease = computed(() => releases.value[0] || FALLBACK_RELEASES[0])
+  const latestEngine = computed(() => engineReleases.value[0] || FALLBACK_ENGINE_RELEASES[0])
 
   const selectedRelease = computed(
     () => releases.value.find((r) => r.tag === selectedTag.value) || latestRelease.value,
@@ -152,6 +197,7 @@ export function useReleases() {
   return {
     releases,
     latestRelease,
+    latestEngine,
     selectedRelease,
     selectedTag,
     detectedPlatform,

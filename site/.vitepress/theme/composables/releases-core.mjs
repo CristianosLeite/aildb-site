@@ -6,6 +6,21 @@ export const REPO_ENGINE = 'nighttware/aildb'
 export const RELEASES_API = `https://api.github.com/repos/${REPO_DESKTOP}/releases?per_page=20`
 export const RELEASES_PAGE = `https://github.com/${REPO_DESKTOP}/releases`
 export const ENGINE_RELEASES_PAGE = `https://github.com/${REPO_ENGINE}/releases`
+export const ENGINE_RELEASES_API = `https://api.github.com/repos/${REPO_ENGINE}/releases?per_page=20`
+
+// The version of the engine that an installer of aildb-desktop installs:
+// the tag of aildb that the Cargo.toml of that version names (AGENTS.md
+// and docs/install.md of aildb-desktop).
+export const ENGINE_OF_DESKTOP = {
+  '0.1.0': '0.3.0',
+  '0.1.1': '0.3.1',
+  '0.1.2': '0.3.2',
+}
+
+/** The version of the engine in a release of aildb-desktop, or '' when it is not known. */
+export function engineOfDesktop(version) {
+  return ENGINE_OF_DESKTOP[String(version || '').replace(/^v/, '')] || ''
+}
 
 export const PLATFORM_ORDER = [
   'linux-x86_64',
@@ -252,6 +267,94 @@ export function parseRelease(raw) {
     cudaPayloads,
   }
 }
+
+const ENGINE_ARCHIVE_RE = /^aildb-(\d+\.\d+\.\d+)-(x86_64|aarch64)-(linux|windows|macos)\.tar\.gz$/
+
+/**
+ * A release of the engine, as GitHub gives it: the archives of the command
+ * line and MCP server, one for each platform.
+ */
+export function parseEngineRelease(raw = {}) {
+  const assets = Array.isArray(raw.assets) ? raw.assets : []
+  const shaByName = new Map()
+  for (const a of assets) {
+    if (a && typeof a.name === 'string' && a.name.endsWith('.sha256')) {
+      shaByName.set(a.name.slice(0, -7), a.browser_download_url || a.url)
+    }
+  }
+  const archives = {}
+  for (const a of assets) {
+    if (!a || typeof a.name !== 'string') continue
+    const m = a.name.match(ENGINE_ARCHIVE_RE)
+    if (!m) continue
+    const url = a.browser_download_url || a.url
+    const platformId = `${m[3]}-${m[2]}`
+    archives[platformId] = {
+      platformId,
+      name: a.name,
+      url,
+      size: Number(a.size) || 0,
+      sha256Url: shaByName.get(a.name) || `${url}.sha256`,
+    }
+  }
+  const tag = raw.tag_name || raw.tagName || ''
+  return {
+    tag,
+    version: String(tag).replace(/^v/, ''),
+    publishedAt: raw.published_at || raw.publishedAt || '',
+    htmlUrl: raw.html_url || `${ENGINE_RELEASES_PAGE}/tag/${tag}`,
+    prerelease: Boolean(raw.prerelease),
+    archives,
+  }
+}
+
+/**
+ * The releases of the engine that have an archive for every platform, newest
+ * first as GitHub lists them: the versions before 0.3.0 had fewer.
+ */
+export function engineReleases(list) {
+  if (!Array.isArray(list)) return []
+  return list
+    .filter((r) => r && !r.draft && !r.prerelease)
+    .map(parseEngineRelease)
+    .filter((r) => PLATFORM_ORDER.every((pid) => r.archives[pid]))
+}
+
+function makeFallbackEngineRelease(version, publishedAt, sizes) {
+  const tag = `v${version}`
+  const base = `${ENGINE_RELEASES_PAGE}/download/${tag}`
+  const archives = {}
+  for (const pid of PLATFORM_ORDER) {
+    const { os, arch } = PLATFORM_META[pid]
+    const name = `aildb-${version}-${arch}-${os}.tar.gz`
+    archives[pid] = {
+      platformId: pid,
+      name,
+      url: `${base}/${name}`,
+      size: sizes[pid],
+      sha256Url: `${base}/${name}.sha256`,
+    }
+  }
+  return {
+    tag,
+    version,
+    publishedAt,
+    htmlUrl: `${ENGINE_RELEASES_PAGE}/tag/${tag}`,
+    prerelease: false,
+    archives,
+  }
+}
+
+// The bytes are those GitHub lists for the assets of each release.
+export const FALLBACK_ENGINE_RELEASES = [
+  makeFallbackEngineRelease('0.3.1', '2026-12-14T04:56:20Z', {
+    'linux-x86_64': 3911558,
+    'linux-aarch64': 3693288,
+    'windows-x86_64': 3109681,
+    'macos-aarch64': 4143817,
+    'macos-x86_64': 4458274,
+  }),
+]
 
 export function formatBytes(bytes) {
   if (!bytes || bytes <= 0) return ''

@@ -24,3 +24,11 @@ What is done, newest last. What is left is in [TODO.md](TODO.md).
   organization nighttware, and every address of them in a page, a
   component, a test and a document says so. The site asks GitHub for
   the releases of `nighttware/aildb-desktop`.
+- [x] The two versions told apart (2026-12-15): the first page and
+  the downloads name aildb-desktop and aildb each beside its
+  version, the downloads say which engine the installers of a
+  release install, and the archive of the command line and MCP
+  server alone is shown for the platform of the visitor, outside
+  the panel that a click opens. The releases of the engine are
+  asked of GitHub as those of the desktop are, with the list of
+  0.3.1 for when it does not answer.

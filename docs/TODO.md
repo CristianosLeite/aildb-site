@@ -19,9 +19,6 @@ What is left to do. What is done is in [BACKLOG.md](BACKLOG.md).
 
 ## Release and retrieval documentation
 
-- [ ] Label desktop and engine versions separately on the home and
-  download pages. Provide a visible standalone CLI/MCP download
-  path and keep engine version references aligned across locales.
 - [ ] Check versioned install commands and rendered release links
   against a release fixture in English, Portuguese and Spanish.
 - [ ] Add a GGUF-to-MCP walkthrough covering query prefixes,

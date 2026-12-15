@@ -9,7 +9,11 @@ import {
   parseRelease,
   formatBytes,
   FALLBACK_RELEASES,
+  FALLBACK_ENGINE_RELEASES,
   PLATFORM_ORDER,
+  parseEngineRelease,
+  engineReleases,
+  engineOfDesktop,
 } from '../.vitepress/theme/composables/releases-core.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -153,6 +157,84 @@ test('fallback releases contain every platform', () => {
       assert.ok(rel.installers[pid], `${rel.tag} missing ${pid}`)
     }
   }
+})
+
+test('the releases of the engine are read apart from those of the desktop', () => {
+  const asset = (name, size) => [
+    { name, size, browser_download_url: `https://example/${name}` },
+    { name: `${name}.sha256`, size: 99, browser_download_url: `https://example/${name}.sha256` },
+  ]
+  const whole = {
+    tag_name: 'v0.3.1',
+    published_at: '2026-12-14T04:56:20Z',
+    html_url: 'https://github.com/nighttware/aildb/releases/tag/v0.3.1',
+    assets: [
+      ...asset('aildb-0.3.1-x86_64-linux.tar.gz', 3911558),
+      ...asset('aildb-0.3.1-aarch64-linux.tar.gz', 3693288),
+      ...asset('aildb-0.3.1-x86_64-windows.tar.gz', 3109681),
+      ...asset('aildb-0.3.1-aarch64-macos.tar.gz', 4143817),
+      ...asset('aildb-0.3.1-x86_64-macos.tar.gz', 4458274),
+    ],
+  }
+  // a version before 0.3.0, which had no archive for three of the platforms
+  const older = {
+    tag_name: 'v0.2.3',
+    assets: [...asset('aildb-0.2.3-x86_64-linux.tar.gz', 221007), ...asset('aildb-0.2.3-x86_64-windows.tar.gz', 256295)],
+  }
+  const parsed = parseEngineRelease(whole)
+  assert.equal(parsed.version, '0.3.1')
+  for (const pid of PLATFORM_ORDER) {
+    assert.ok(parsed.archives[pid], `missing archive for ${pid}`)
+    assert.ok(parsed.archives[pid].sha256Url.endsWith('.sha256'))
+  }
+  assert.equal(parsed.archives['macos-aarch64'].name, 'aildb-0.3.1-aarch64-macos.tar.gz')
+  assert.equal(parsed.archives['linux-x86_64'].size, 3911558)
+
+  const draft = { ...whole, tag_name: 'v9.9.9', draft: true }
+  assert.deepEqual(
+    engineReleases([draft, whole, older]).map((r) => r.tag),
+    ['v0.3.1'],
+  )
+  assert.deepEqual(engineReleases(null), [])
+
+  // what the page shows when GitHub does not answer is what it would have said
+  const base = 'https://github.com/nighttware/aildb/releases/download/v0.3.1'
+  for (const pid of PLATFORM_ORDER) {
+    const { name, size } = parsed.archives[pid]
+    assert.deepEqual(FALLBACK_ENGINE_RELEASES[0].archives[pid], {
+      platformId: pid,
+      name,
+      size,
+      url: `${base}/${name}`,
+      sha256Url: `${base}/${name}.sha256`,
+    })
+  }
+})
+
+test('each release of the desktop names the engine it installs', () => {
+  for (const rel of FALLBACK_RELEASES) {
+    assert.match(engineOfDesktop(rel.version), /^\d+\.\d+\.\d+$/, rel.tag)
+    assert.notEqual(engineOfDesktop(rel.version), rel.version)
+  }
+  assert.equal(engineOfDesktop('v0.1.1'), '0.3.1')
+  assert.equal(engineOfDesktop('9.9.9'), '')
+})
+
+test('the download block shows both versions and the archive of the command line', () => {
+  const vue = fs.readFileSync(path.join(siteRoot, '.vitepress/theme/components/DownloadMatrix.vue'), 'utf8')
+  const template = vue.slice(vue.indexOf('<template>'))
+  // the two versions, each beside its name
+  assert.ok(template.includes('{{ t.desktopName }} {{ selectedRelease.tag }}'))
+  assert.ok(template.includes('{{ t.engineName }} v{{ bundledEngine }}'))
+  assert.ok(template.includes('{{ t.engineName }} {{ latestEngine.tag }}'))
+  // the archive of the command line is before the panel that opens on a click
+  const cli = template.indexOf('data-test="cli"')
+  const panel = template.indexOf('v-if="showOffline"')
+  assert.ok(cli > 0 && panel > cli)
+  assert.ok(!template.slice(panel).includes('cliOnlyHeading'))
+  const home = fs.readFileSync(path.join(siteRoot, '.vitepress/theme/components/HomePage.vue'), 'utf8')
+  assert.ok(home.includes('{{ t.desktopName }} {{ latestRelease.tag }}'))
+  assert.ok(home.includes('{{ t.engineName }} {{ latestEngine.tag }}'))
 })
 
 test('documentation has 100% file parity across EN, PT-BR, and ES', () => {
